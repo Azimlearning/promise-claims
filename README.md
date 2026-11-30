@@ -44,12 +44,14 @@ Check it end to end (needs `curl` and `jq`): `bash scripts/compose-smoke.sh`.
 Needs JDK 25, Maven 3.10, PostgreSQL 17, Kafka 4.4 and Node 24.15 or later, set up as in [env_setup](refdocs/guides/env_setup.md).
 
 ```powershell
-pwsh scripts/dev.ps1 up            # PostgreSQL, Kafka, databases, keys, demo passwords
-mvn -DskipTests package
-pwsh scripts/smoke.ps1             # starts both services and follows one claim, including a crash of insights
-cd web; npx ng serve               # localhost:4200, proxied to 8081 and 8082
-pwsh scripts/dev.ps1 down
+pwsh scripts/start.ps1             # database, Kafka, both services and the web app on localhost:4200
+pwsh scripts/start.ps1 stop
 ```
+
+Sign in as `aina`, `omar` or `mei`. Their generated passwords are in `dev.env` in the tools folder:
+`Select-String PROMISE_DEMO "$HOME\tools\promise\dev.env"`. Five wrong passwords lock that user out for 15 minutes.
+
+Automated check instead (stops the services when done): `pwsh scripts/dev.ps1 up`, `mvn -DskipTests package`, `pwsh scripts/smoke.ps1`.
 
 ## Tests
 
