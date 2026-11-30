@@ -18,10 +18,12 @@ public class ClaimChangeRecorder {
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
+    private final PromiseReader promises;
 
-    public ClaimChangeRecorder(JdbcClient jdbc, JsonMapper json) {
+    public ClaimChangeRecorder(JdbcClient jdbc, JsonMapper json, PromiseReader promises) {
         this.jdbc = jdbc;
         this.json = json;
+        this.promises = promises;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -37,7 +39,7 @@ public class ClaimChangeRecorder {
                 .param("actor", actorId).param("reason", reason).param("correlation", correlationId)
                 .param("at", ClaimRepository.utc(at)).update();
 
-        var event = new ClaimEvent(UUID.randomUUID(), action, 1, at, correlationId, ClaimEvent.stateOf(after));
+        var event = new ClaimEvent(UUID.randomUUID(), action, 1, at, correlationId, ClaimEvent.stateOf(after, promises.published(after.id())));
         jdbc.sql("""
                         insert into outbox (event_id, claim_id, claim_version, payload, created_at)
                         values (:event, :claim, :version, :payload, :at)

@@ -30,13 +30,13 @@ public class ReportClaimService {
 
     private final JdbcClient jdbc;
     private final ClaimRepository claims;
-    private final ClaimChangeRecorder changes;
+    private final ClaimCommands commands;
     private final Clock clock;
 
-    public ReportClaimService(JdbcClient jdbc, ClaimRepository claims, ClaimChangeRecorder changes, Clock clock) {
+    public ReportClaimService(JdbcClient jdbc, ClaimRepository claims, ClaimCommands commands, Clock clock) {
         this.jdbc = jdbc;
         this.claims = claims;
-        this.changes = changes;
+        this.commands = commands;
         this.clock = clock;
     }
 
@@ -81,7 +81,7 @@ public class ReportClaimService {
 
         Claim claim = new Claim(claimId, claims.nextNumber(policy.market()), 1, ClaimStatus.REPORTED, policy.id(),
                 user.id(), null, null, policy.market(), policy.line(), policy.currency(), incidentDate, location,
-                description, policy.defaultReserve(), now, now, 0);
+                description, policy.defaultReserve(), null, null, now, now, 0, null);
         claims.insert(claim);
         jdbc.sql("""
                         insert into reserve_entry (id, claim_id, amount, reason, created_at)
@@ -89,8 +89,7 @@ public class ReportClaimService {
                         """)
                 .param("id", UUID.randomUUID()).param("claim", claimId).param("amount", policy.defaultReserve())
                 .param("at", ClaimRepository.utc(now)).update();
-        changes.record("CLAIM_REPORTED", null, claim, user.id(), null, now);
-        return claim;
+        return commands.finish("CLAIM_REPORTED", null, claim, user.id(), null, now);
     }
 
     private static String sha256(String text) {

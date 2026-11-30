@@ -32,10 +32,12 @@ public class ClaimController {
 
     private final ReportClaimService reporting;
     private final ClaimRepository claims;
+    private final ClaimViews views;
 
-    public ClaimController(ReportClaimService reporting, ClaimRepository claims) {
+    public ClaimController(ReportClaimService reporting, ClaimRepository claims, ClaimViews views) {
         this.reporting = reporting;
         this.claims = claims;
+        this.views = views;
     }
 
     @PostMapping
@@ -45,12 +47,12 @@ public class ClaimController {
                      @RequestHeader("Idempotency-Key") @Size(min = 8, max = 64) String key,
                      @Valid @RequestBody ReportClaimRequest r) {
         CurrentUser user = CurrentUser.from(jwt);
-        return ClaimView.of(reporting.report(user, key, r.policyId(), r.incidentDate(), r.location(), r.description()), user);
+        return views.view(reporting.report(user, key, r.policyId(), r.incidentDate(), r.location(), r.description()), user);
     }
 
     @GetMapping("/{claimId}")
     ClaimView get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID claimId) {
         CurrentUser user = CurrentUser.from(jwt);
-        return claims.findVisible(claimId, user).map(c -> ClaimView.of(c, user)).orElseThrow(NotFound::new);
+        return claims.findVisible(claimId, user).map(c -> views.view(c, user)).orElseThrow(NotFound::new);
     }
 }

@@ -34,6 +34,24 @@ public class ClaimRepository {
         return query.query(ClaimRepository::map).optional();
     }
 
+    Optional<Claim> findById(UUID id) {
+        return jdbc.sql(SELECT + " where c.id = :id").param("id", id).query(ClaimRepository::map).optional();
+    }
+
+    /** False means someone else changed the claim first. */
+    boolean updateIfVersion(Claim c, int expectedVersion) {
+        return jdbc.sql("""
+                        update claim set version = :version, status = :status, officer_id = :officer,
+                            reserve_amount = :reserve, offered_amount = :offered, accepted_amount = :accepted,
+                            stage_started_at = :stage, stage_restarts = :restarts, last_restart_reason = :reason
+                        where id = :id and version = :expected
+                        """)
+                .param("version", c.version()).param("status", c.status().name()).param("officer", c.officerId())
+                .param("reserve", c.reserveAmount()).param("offered", c.offeredAmount()).param("accepted", c.acceptedAmount())
+                .param("stage", utc(c.stageStartedAt())).param("restarts", c.stageRestarts())
+                .param("reason", c.lastRestartReason()).param("id", c.id()).param("expected", expectedVersion).update() == 1;
+    }
+
     public String nextNumber(String market) {
         long n = jdbc.sql("select nextval('claim_number_seq')").query(Long.class).single();
         return "CLM-%s-%06d".formatted(market, n);
@@ -65,7 +83,9 @@ public class ClaimRepository {
                 rs.getObject("claimant_id", UUID.class), rs.getObject("officer_id", UUID.class),
                 rs.getString("officer_name"), rs.getString("market"), rs.getString("line"), rs.getString("currency"),
                 rs.getObject("incident_date", LocalDate.class), rs.getString("location"), rs.getString("description"),
-                rs.getBigDecimal("reserve_amount"), rs.getObject("reported_at", OffsetDateTime.class).toInstant(),
-                rs.getObject("stage_started_at", OffsetDateTime.class).toInstant(), rs.getInt("stage_restarts"));
+                rs.getBigDecimal("reserve_amount"), rs.getBigDecimal("offered_amount"),
+                rs.getBigDecimal("accepted_amount"), rs.getObject("reported_at", OffsetDateTime.class).toInstant(),
+                rs.getObject("stage_started_at", OffsetDateTime.class).toInstant(), rs.getInt("stage_restarts"),
+                rs.getString("last_restart_reason"));
     }
 }
