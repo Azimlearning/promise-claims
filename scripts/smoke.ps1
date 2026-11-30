@@ -33,8 +33,11 @@ function Send-Claim {
   Invoke-RestMethod "$core/api/claims" -Method Post -ContentType 'application/json' -Headers @{ Authorization = "Bearer $(Get-Token 'aina')"; 'Idempotency-Key' = [guid]::NewGuid().ToString() } `
     -Body (@{ policyId = '00000000-0000-0000-0000-000000000065'; incidentDate = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd'); location = 'Jalan Test'; description = 'Rear bumper hit at a junction' } | ConvertTo-Json)
 }
+# After a crash (Stop-Process -Force), Kafka keeps the dead consumer's place until its session times out
+# (45 s by default), so recovery can take up to about a minute. Returns the seconds it took.
 function Wait-Motor([decimal]$Expected) {
-  for ($i = 0; $i -lt 60; $i++) { if ((Get-Motor) -eq $Expected) { return }; Start-Sleep -Milliseconds 500 }
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  while ($sw.Elapsed.TotalSeconds -lt 90) { if ((Get-Motor) -eq $Expected) { return [int]$sw.Elapsed.TotalSeconds }; Start-Sleep -Milliseconds 500 }
   throw "Exposure is $(Get-Motor), expected $Expected"
 }
 
@@ -42,13 +45,13 @@ try {
   Start-App 'claims-core' $core @('--spring.profiles.active=demo'); Start-App 'insights' $ins @()
   'Both services are ready'
   $before = Get-Motor
-  $c = Send-Claim; Wait-Motor ($before + 5000)
+  $c = Send-Claim; $null = Wait-Motor ($before + 5000)
   "PASS $($c.claimNumber) reached Insights: exposure $before -> $($before + 5000)"
   Stop-Process -Id $procs['insights'].Id -Force -Confirm:$false
   $c2 = Send-Claim
   "PASS $($c2.claimNumber) accepted while Insights was stopped"
-  Start-Sleep 1; Start-App 'insights' $ins @(); Wait-Motor ($before + 10000)
-  "PASS Insights caught up after restart: exposure $($before + 10000)"
+  Start-Sleep 1; Start-App 'insights' $ins @(); $took = Wait-Motor ($before + 10000)
+  "PASS Insights caught up $took s after restarting from a crash: exposure $($before + 10000)"
   $procs.GetEnumerator() | ForEach-Object { '{0} RAM {1:N0} MB' -f $_.Key, ((Get-Process -Id $_.Value.Id).WorkingSet64 / 1MB) }
 } finally {
   $procs.Values | Where-Object { -not $_.HasExited } | ForEach-Object { Stop-Process -Id $_.Id -Force -Confirm:$false }
