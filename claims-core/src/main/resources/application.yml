@@ -45,6 +45,8 @@ promise:
   outbox:
     enabled: true
     delay-ms: 500
+    # A row Kafka refuses this many times is parked (D-25).
+    max-attempts: 5
   assignment:
     enabled: true
     group: assignment-suggester
