@@ -40,7 +40,7 @@
 |---|---|
 | Correctness | Illegal transitions rejected in the domain model; money as exact decimal plus currency; database constraints back up code rules |
 | Concurrency | Optimistic locking on claims; two accepts produce one success and one 409 |
-| Reliability | Claim change, audit row and outbox row commit together; bounded retries, then a dead-letter topic |
+| Reliability | Claim change, audit row and outbox row commit together; bounded retries, then a dead-letter topic; a database outage is waited out instead (D-20) |
 | Security | Signed tokens for seeded users, hashed passwords, server-side role, ownership and market checks, validated input, least-privilege database users |
 | API | OpenAPI contract, RFC 9457 errors, idempotency key on claim reporting, pagination |
 | Operability | Health and readiness endpoints, structured logs with a correlation ID across REST and Kafka, metrics, graceful shutdown, Flyway migrations |
@@ -182,6 +182,10 @@ Real payments, real email or SMS, single sign-on, cloud deployment, fraud detect
 | D-17 | Hand-written outbox and plain SQL | Short enough to explain line by line; no framework table to defend |
 | D-18 | Public source repository, app never hosted | Developer's instruction for submission |
 | D-19 | Phases run in pairs | Developer's instruction |
+| D-20 | Insights waits for the database without limit; bad messages are still parked | Parking every event during an outage would lose them |
+| D-21 | Insights consumer group `insights-v2`; upgrade re-reads the topic once | Version 1 discarded promises |
+| D-22 | An event with a promise missing who owes it is parked | Otherwise the promise vanishes from reports silently |
+| D-23 | "Due within N days" means N x 24 hours | Simple warning window; shown as such on screen |
 
 ---
 

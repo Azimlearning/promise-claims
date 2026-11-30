@@ -81,6 +81,19 @@
 **Decision:** P1+P2, then P3+P4, then P5+P6. The contract check moves to the end of its pair. **Trade-off:** a contract mistake is found after the skeleton is built, which is cheap to fix.
 **Developer's words:** "make it 2 p at a time so next should be p1 and p2"
 
+### D-20: Insights behaviour (lane C), covering D-20 to D-23
+**Decisions:** D-20 wait for the database without limit, while messages the database refuses and malformed messages are parked at once; D-21 consumer group `insights-v2`, so an upgrade re-reads the topic once; D-22 park an event whose promise lacks `owedBy`; D-23 a day in `withinDays` is 24 hours. **Trade-off for D-20:** a permanent database fault stops that consumer until fixed. Proposed by the lane C builder, recommended by AI.
+**Developer's words:** "accept all"; reasons *to be written*
+
+### D-21: Consumer group `insights-v2`
+See D-20.
+
+### D-22: Promise without `owedBy` is parked
+See D-20.
+
+### D-23: A day in `withinDays` is 24 hours
+See D-20.
+
 ---
 
 ## Working assumptions (`ASSUMED:`)

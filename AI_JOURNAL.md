@@ -35,3 +35,5 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 23 | (from 22) | **AI mistakes:** the start script hung waiting for the database server; a test command hung at a password prompt | Corrected by AI | n/a | scripts/dev.ps1 |
 | 24 | (from 22) | All 20 tests passed first time, so AI broke 17 safeguards one at a time in a throwaway copy. All were caught. **AI mistake:** two reported misses were bad sabotage edits, redone by hand | Own check by AI | n/a | STATUS |
 | 25 | Repository | Recommended the name promise-claims and a private repository | Name accepted; private overridden: public | "the email said it needs to be public so just follow what he say bro, it just means no hosting" | D-18 |
+| 26 | P3 lane C | Builder agent built Insights reports (36 tests). AI reran the tests itself and read the code before recommending; proposed four behaviours, one contradicting the PRD | Accepted | "accept all"; reason TODO(dev) | D-20 to D-23 |
+| 27 | P3 lanes A, B, D | Three builder agents stopped mid-work on a usage limit; their commits were kept and they were resumed | n/a | n/a | session |
