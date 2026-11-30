@@ -137,6 +137,14 @@ export interface QueueItem {
   nextPromise?: ClaimPromise | null;
 }
 
+/** An officer in the manager's market, for reassignment. */
+export interface Officer {
+  officerId: string;
+  displayName: string;
+  lines: Line[];
+  authorityLimit: Money;
+}
+
 export interface Approval {
   approvalId: string;
   claimId: string;
