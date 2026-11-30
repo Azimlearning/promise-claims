@@ -28,6 +28,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
@@ -44,6 +45,8 @@ class AssignmentTest extends AssignmentTestBase {
     ClaimCommands commands;
     @Autowired
     TransactionTemplate tx;
+    @Autowired
+    KafkaListenerEndpointRegistry listeners;
 
     @BeforeEach
     void clearTheBoard() {
@@ -53,6 +56,12 @@ class AssignmentTest extends AssignmentTestBase {
         nobodyHasAProfile();
         profile(omar, "10000.00", "MOTOR", "PROPERTY");
         profile(mia, "5000.00", "MOTOR");
+    }
+
+    @Test
+    void theSwitchStopsTheListenerAndTheEndpointsStillWork() throws Exception {
+        assertThat(listeners.getListenerContainers()).hasSize(1).noneMatch(c -> c.isRunning());
+        assertThat(accept(waitingClaim(), login("omar"), 1).statusCode()).isEqualTo(200);
     }
 
     @Nested
