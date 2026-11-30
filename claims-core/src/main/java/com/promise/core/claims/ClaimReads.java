@@ -30,6 +30,10 @@ class ClaimReads {
                          String fromStatus, String toStatus, String reason) {
     }
 
+    /** A timeline entry and who made it, so the claimant's view can tell their own entries from staff ones. */
+    private record Row(TimelineEntry entry, UUID actorId) {
+    }
+
     record PolicyView(UUID policyId, String policyNumber, String line, String market, LocalDate coverFrom,
                       LocalDate coverTo, Money limit) {
     }
@@ -61,7 +65,10 @@ class ClaimReads {
         String where = user.isClaimant() ? " where claimant_id = :user" : " where market = :market";
         params.put(user.isClaimant() ? "user" : "market", user.isClaimant() ? user.id() : user.market());
         if (status != null) {
-            where += " and status = :status";
+            // A claimant filters on the status they are shown (D-28), so the filter cannot reveal a waiting approval.
+            where += user.isClaimant()
+                    ? " and (case when status = 'PENDING_APPROVAL' then 'UNDER_REVIEW' else status end) = :status"
+                    : " and status = :status";
             params.put("status", status.name());
         }
         long total = jdbc.sql("select count(*) from claim" + where).params(params).query(Long.class).single();
@@ -76,16 +83,17 @@ class ClaimReads {
 
     List<TimelineEntry> timeline(UUID claimId, CurrentUser user) {
         claims.findVisible(claimId, user).orElseThrow(NotFound::new);
-        List<TimelineEntry> all = jdbc.sql("""
-                        select a.created_at, a.action, u.display_name, a.from_status, a.to_status, a.reason
+        List<Row> all = jdbc.sql("""
+                        select a.created_at, a.action, a.actor_id, u.display_name, a.from_status, a.to_status, a.reason
                         from audit_entry a left join app_user u on u.id = a.actor_id
                         where a.claim_id = :claim order by a.claim_version
                         """)
-                .param("claim", claimId).query(ClaimReads::timelineEntry).list();
+                .param("claim", claimId).query(ClaimReads::row).list();
         if (!user.isClaimant()) {
-            return all;
+            return all.stream().map(Row::entry).toList();
         }
-        return all.stream().filter(e -> CLAIMANT_SEES.contains(e.action())).map(ClaimReads::forClaimant).toList();
+        return all.stream().filter(r -> CLAIMANT_SEES.contains(r.entry().action())).map(r -> forClaimant(r, user.id()))
+                .toList();
     }
 
     List<PolicyView> policies(CurrentUser user) {
@@ -93,18 +101,29 @@ class ClaimReads {
                 .param("holder", user.id()).query(ClaimReads::policy).list();
     }
 
-    private static TimelineEntry forClaimant(TimelineEntry e) {
+    private static TimelineEntry forClaimant(Row row, UUID claimant) {
+        TimelineEntry e = row.entry();
+        // Staff names are internal (D-28, inbox 17): the claimant sees a name only on their own entries.
+        String actor = claimant.equals(row.actorId()) ? e.actorName() : null;
+        String from = asSeenByClaimant(e.fromStatus());
+        String to = asSeenByClaimant(e.toStatus());
         if (e.action().equals("OFFER_APPROVED")) {
             // The approval is internal (D-28): the claimant learns the offer is ready, not who approved it or why.
-            return new TimelineEntry(e.at(), "OFFER_READY", null, e.fromStatus(), e.toStatus(), null);
+            return new TimelineEntry(e.at(), "OFFER_READY", null, from, to, null);
         }
-        return REASON_IS_INTERNAL.contains(e.action())
-                ? new TimelineEntry(e.at(), e.action(), e.actorName(), e.fromStatus(), e.toStatus(), null) : e;
+        String reason = REASON_IS_INTERNAL.contains(e.action()) ? null : e.reason();
+        return new TimelineEntry(e.at(), e.action(), actor, from, to, reason);
     }
 
-    private static TimelineEntry timelineEntry(ResultSet rs, int row) throws SQLException {
-        return new TimelineEntry(rs.getObject("created_at", OffsetDateTime.class).toInstant(), rs.getString("action"),
-                rs.getString("display_name"), rs.getString("from_status"), rs.getString("to_status"), rs.getString("reason"));
+    /** CLAIM_REPORTED has no status before it. */
+    private static String asSeenByClaimant(String status) {
+        return status == null ? null : ClaimStatus.valueOf(status).asSeenByClaimant().name();
+    }
+
+    private static Row row(ResultSet rs, int rowNum) throws SQLException {
+        return new Row(new TimelineEntry(rs.getObject("created_at", OffsetDateTime.class).toInstant(), rs.getString("action"),
+                rs.getString("display_name"), rs.getString("from_status"), rs.getString("to_status"), rs.getString("reason")),
+                rs.getObject("actor_id", UUID.class));
     }
 
     private static PolicyView policy(ResultSet rs, int row) throws SQLException {

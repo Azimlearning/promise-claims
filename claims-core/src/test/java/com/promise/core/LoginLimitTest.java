@@ -69,6 +69,20 @@ class LoginLimitTest extends LifecycleTestBase {
         assertThat(statuses).filteredOn(s -> s == 429).hasSize(9);
     }
 
+    /** Inbox 18: the right password sent several times at once (double clicks, several tabs) is never refused. */
+    @Test
+    void correctPasswordsSentTogetherAreNeverRefused() throws Exception {
+        List<CompletableFuture<HttpResponse<String>>> all = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            all.add(http.sendAsync(loginRequest("aina", "pw-aina"), HttpResponse.BodyHandlers.ofString()));
+        }
+        List<Integer> statuses = new ArrayList<>();
+        for (var f : all) {
+            statuses.add(f.join().statusCode());
+        }
+        assertThat(statuses).as("8 correct sign-ins at once, no failure ever").containsOnly(200);
+    }
+
     @Test
     void aCorrectPasswordIsNeitherCountedNorSlowed() throws Exception {
         assertThat(attempt("mei", "wrong").statusCode()).isEqualTo(401);
