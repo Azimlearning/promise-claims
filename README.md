@@ -35,7 +35,7 @@ cp .env.example .env      # then give every variable a long random value
 docker compose up --build
 ```
 
-Open http://localhost:8080 and sign in as `aina` (claimant), `omar` (officer) or `mei` (manager), each with the password you set for them in `.env`. All ports are bound to `127.0.0.1`.
+Open <http://localhost:8080> and sign in as `aina` (claimant), `omar` (officer) or `mei` (manager), each with the password you set for them in `.env`. All ports are bound to `127.0.0.1`.
 
 Check it end to end (needs `curl` and `jq`): `bash scripts/compose-smoke.sh`.
 
@@ -47,7 +47,7 @@ Needs JDK 25, Maven 3.10, PostgreSQL 17, Kafka 4.4 and Node 24.15 or later, set 
 pwsh scripts/dev.ps1 up            # PostgreSQL, Kafka, databases, keys, demo passwords
 mvn -DskipTests package
 pwsh scripts/smoke.ps1             # starts both services and follows one claim, including a crash of insights
-cd web; npx ng serve               # http://localhost:4200, proxied to 8081 and 8082
+cd web; npx ng serve               # localhost:4200, proxied to 8081 and 8082
 pwsh scripts/dev.ps1 down
 ```
 
