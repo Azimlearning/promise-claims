@@ -45,3 +45,5 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 33 | P4 rulings | Developer delegated the rulings; AI accepted all six findings, changed A1, kept A2, A3, B1, B2, and added an officer list and one timestamp per command | Delegated to AI | "u suggest best one, make sure has solid reasoning"; "Keep, fix it" (D-17); "After P5 fixes" (merge) | D-24 to D-29 |
 | 34 | P5 fixes | Three builder agents fixed findings 1 to 6; each proof test shown failing first. AI reran every lane and the merged suite | Done | n/a | STATUS |
 | 35 | (from 34) | **AI mistake:** the fixes added migrations numbered below one already applied, so the app would not start on upgrade. Tests could not see it; the live check did | Corrected by AI; rule added to preflight | n/a | commit 5818b82 |
+| 36 | Sabotage findings 7-15 | AI recommended adding tests for nine untested safeguards | Accepted | "accept 7-15, proceed, lets get this project done pls" | inbox 7-15 |
+| 37 | Refute review | A fresh reviewer broke D-28 and part of D-26 after P5; the fixes were incomplete | Fixed under the existing rulings | n/a | inbox 16-18 |
