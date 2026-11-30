@@ -69,6 +69,18 @@
 **Decision:** `delete.topic.enable=false`, no time or size retention, no compaction of our topic. Reset by using a new data folder; rebuild Insights by re-sending claim state. **Why:** a default broker stopped with `AccessDeniedException` on topic deletion and could not restart (STATUS, P0). **Trade-off:** the log only grows, which suits local use only. Production Kafka would run on Linux with normal retention.
 **Developer's words:** "i agree with the all 4" (ruling on the questions AI asked after testing; reason *to be written*)
 
+### D-17: Hand-written outbox and plain SQL
+**Decision:** about 80 lines of relay using `JdbcClient`; no ORM and no Spring Modulith. **Why:** every query and the publish order can be read and explained, and publication is tied to the claim version. **Rejected:** Spring Modulith 2.2's outbox mode, which tracks delivery per listener and needs more framework knowledge to defend.
+**Developer's words:** *to be written* (proposed by AI in P1; not yet ruled on)
+
+### D-18: Public repository, no hosting
+**Decision:** source at a public GitHub repository; the app runs locally only.
+**Developer's words:** "the repo needs to be public for submission"; "the email said it needs to be public so just follow what he say bro, it just means no hosting"
+
+### D-19: Phases run in pairs
+**Decision:** P1+P2, then P3+P4, then P5+P6. The contract check moves to the end of its pair. **Trade-off:** a contract mistake is found after the skeleton is built, which is cheap to fix.
+**Developer's words:** "make it 2 p at a time so next should be p1 and p2"
+
 ---
 
 ## Working assumptions (`ASSUMED:`)

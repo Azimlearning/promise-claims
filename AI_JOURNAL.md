@@ -29,3 +29,9 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 17 | Install tools and test Kafka | Found that deleting a topic stops Kafka for good on Windows; proposed a guarded configuration | Accepted | "i agree with the all 4"; reason TODO(dev) | D-16, STATUS |
 | 18 | (from 17) | **AI mistakes:** its installer could treat a partial download as complete (fixed), and a slow mirror was used at first | Corrected by AI | n/a | session |
 | 19 | (from 17) | **AI mistake:** recorded 7 GB free before measuring; it was 4.4 GB. Kafka index files were the cause; the config was reduced | Corrected by AI | n/a | STATUS |
+| 20 | "make it 2 p at a time" | Re-planned the phases in pairs | Set by the developer | "make it 2 p at a time so next should be p1 and p2" | D-19 |
+| 21 | P1 contracts | Wrote the contracts. **AI mistake:** used an invalid OpenAPI shortcut 15 times; its own check found it | Corrected by AI. Developer said "okay whenevr u can just proceed"; not recorded as a review | TODO(dev) | contracts/ |
+| 22 | P2 skeleton | Built report, outbox, relay and Insights exposure. Chose a hand-written outbox over Spring Modulith | Awaiting ruling | TODO(dev) | D-17 |
+| 23 | (from 22) | **AI mistakes:** the start script hung waiting for the database server; a test command hung at a password prompt | Corrected by AI | n/a | scripts/dev.ps1 |
+| 24 | (from 22) | All 20 tests passed first time, so AI broke 17 safeguards one at a time in a throwaway copy. All were caught. **AI mistake:** two reported misses were bad sabotage edits, redone by hand | Own check by AI | n/a | STATUS |
+| 25 | Repository | Recommended the name promise-claims and a private repository | Name accepted; private overridden: public | "the email said it needs to be public so just follow what he say bro, it just means no hosting" | D-18 |

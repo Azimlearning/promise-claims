@@ -2,15 +2,15 @@
 
 > Read this first. Phases come from `refdocs/promise-PRD.md` section 6. Status never rounds up.
 
-**Right now:** no application code exists. Docs and agent configuration are written. P0 (toolchain) is done. Next: P1, freeze the contracts. P1 still needs a plan and execution doc.
+**Right now:** a claim can be reported and reaches Insights exposure. Everything else in the contracts is still to build. Next: P3 + P4 (`plans/2026-11-30-p3-p4-build-and-attack.md`).
 
 ## Phase checklist
 
 | Phase | Scope | Status |
 |---|---|---|
 | P0 | Toolchain proven | ✅ Done, with a Kafka restriction (D-16) |
-| P1 | Freeze contracts | ⬜ Not started |
-| P2 | Skeleton | ⬜ Not started |
+| P1 | Freeze contracts | 🔶 Written and parsed; not reviewed by the developer, who said to proceed. No full OpenAPI linter run |
+| P2 | Skeleton | ✅ Done |
 | P3 | Parallel build | ⬜ Not started |
 | P4 | Attack | ⬜ Not started |
 | P5 | Fix and refute | ⬜ Not started |
@@ -25,6 +25,12 @@
 |---|---|---|---|
 | 2026-11-30 | Secret hook | Planted token, clean input, malformed input | Exit 2, 0, 0 as expected |
 | 2026-11-30 | Confidentiality | `git check-ignore` on the brief; name search over committable files | Brief ignored; no matches |
+| 2026-11-30 | claims-core | `mvn -pl claims-core -am test` | 14 of 14 passed on real PostgreSQL and Kafka |
+| 2026-11-30 | insights | `mvn -pl insights -am test` | 6 of 6 passed |
+| 2026-11-30 | Database isolation | Each service user tried the other's schema | Refused both ways |
+| 2026-11-30 | Live check | `scripts/smoke.ps1`, both apps as processes | Claim reached Insights; claims accepted with Insights stopped; caught up after restart |
+| 2026-11-30 | Sabotage | 17 safeguards removed one at a time in a copy | 17 caught. Two early misses were errors in the sabotage itself, redone by hand |
+| 2026-11-30 | Memory | Live check | About 217 MB per app; 1.6 GB RAM free afterwards |
 
 ## Toolchain results (P0, 2026-11-30)
 
@@ -45,9 +51,9 @@ Not tested: log expiry, compaction, long runs, broker and two Spring apps togeth
 
 ## Known gaps
 
-- No application code or tests; build, test and lint commands are not set.
+- Login has no rate limit. Tests need the local services. No lint command yet. Compose and CI are P6.
 - Open `ASSUMED:` items: PRD section 8, items 1-6.
 - `TODO(dev)` reasons in `AI_JOURNAL.md` and *to be written* reasons in DECISIONS.
 - Demonstration values (limits, default reserves, weights) not chosen.
-- Low free disk on the development machine (5.3 GB after P0; two spent Kafka test folders still hold about 2.2 GB). Maven and npm downloads will use more.
+- Low free disk on the development machine (about 5 GB). Maven and npm downloads will use more.
 - A file-structure document is worth writing once code exists.

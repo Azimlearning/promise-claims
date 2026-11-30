@@ -2,7 +2,7 @@
 
 A motor and property claims platform that shows claimants, claims staff and managers who owes what, to whom, by when, and under which rule.
 
-**Status:** design and scaffold only. No application code exists yet. See [STATUS](refdocs/STATUS.md).
+**Status:** early build. A claim can be reported and reaches the exposure report. See [STATUS](refdocs/STATUS.md).
 
 ## What it will do
 
@@ -16,9 +16,16 @@ Local use only. The deadline rules are demonstration data, not legal advice.
 
 Java 25, Maven 3.10, PostgreSQL 17, Kafka 4.4, Node 24.15 or later.
 
-## Setup and usage
+## Setup and usage (Windows, for now)
 
-Not available yet. Commands are added in phase P2, after they have been run. See [env_setup](refdocs/guides/env_setup.md).
+```powershell
+pwsh scripts/dev.ps1 up          # PostgreSQL, Kafka, databases, local keys
+mvn -DskipTests package          # with JAVA_HOME set to JDK 25
+pwsh scripts/smoke.ps1           # starts both services and follows one claim
+pwsh scripts/dev.ps1 down
+```
+
+Tests need the local services and the variables in [env_setup](refdocs/guides/env_setup.md): `mvn test`. A cross-platform setup is planned for P6.
 
 ## Planned layout
 

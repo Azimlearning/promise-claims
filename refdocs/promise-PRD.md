@@ -179,6 +179,9 @@ Real payments, real email or SMS, single sign-on, cloud deployment, fraud detect
 | D-14 | Name: Promise | Developer's choice |
 | D-15 | Production-grade bar; demo work deferred | Developer's instruction |
 | D-16 | Local Kafka never deletes topics or expires logs | Deleting a topic stopped the broker for good on this Windows machine |
+| D-17 | Hand-written outbox and plain SQL | Short enough to explain line by line; no framework table to defend |
+| D-18 | Public source repository, app never hosted | Developer's instruction for submission |
+| D-19 | Phases run in pairs | Developer's instruction |
 
 ---
 
@@ -190,7 +193,7 @@ Real payments, real email or SMS, single sign-on, cloud deployment, fraud detect
 4. `ASSUMED:` working calendars are per market; state-level weekend differences are not modelled.
 5. `ASSUMED:` ports are core 8081, insights 8082, web 4200, PostgreSQL 5433, Kafka 9092.
 6. `ASSUMED:` "note just demo scall asume full function" means full functionality, not just demo scale. The developer later asked for production grade.
-7. Outbox: hand-written, or Spring Modulith 2.2's outbox mode? Decide in P1 after reading its documentation.
+7. Resolved by D-17.
 8. Has the BNM policy been amended since the version read on 2026-11-30? Check before quoting figures.
 9. Authority limits, default reserves and scoring weights are demonstration values, still to be chosen.
 

@@ -1,6 +1,6 @@
 # Pre-Ship Checklist: Promise
 
-Build, test and lint commands are added in P2. There is no test suite yet (STATUS, Known gaps).
+Build: `mvn -DskipTests package`. Tests: `mvn test`. Live check: `pwsh scripts/smoke.ps1`. No lint command yet (STATUS, Known gaps).
 
 ## Every change
 

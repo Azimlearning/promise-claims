@@ -58,14 +58,14 @@ Java 25, Spring Boot 4.2, Spring Kafka, Flyway, PostgreSQL 17, Kafka 4.4, Angula
 
 | Surface | Directory (planned) | Run command | Shares source? |
 |---|---|---|---|
-| Claims Core | `claims-core/` | set in P2 | No. Talks through `contracts/` |
-| Insights | `insights/` | set in P2 | No. Reads Kafka only |
+| Claims Core | `claims-core/` | `java -jar` (see smoke script) | No. Talks through `contracts/` |
+| Insights | `insights/` | `java -jar` (see smoke script) | No. Reads Kafka only |
 | Web | `web/` | set in P3 | No. Client generated from OpenAPI |
 | Contracts | `contracts/` | n/a | The only shared agreement |
 
 ## Running it
 
-Nothing is runnable yet. Commands are added in P2 once they have been run.
+`pwsh scripts/dev.ps1 up`, then `bash scripts/turn.sh mvn -pl <module> -am test`. Live check: `pwsh scripts/smoke.ps1`. Load `dev.env` from the tools folder and set `JAVA_HOME` first.
 
 ---
 

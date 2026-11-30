@@ -6,7 +6,7 @@ Last updated: 2026-11-30
 
 ## Required variables
 
-No environment variables are read yet, because no application code exists. These names are planned for P2:
+`scripts/dev.ps1 up` generates these into `dev.env` in the tools folder:
 
 | Variable | Where to get it | Read by |
 |---|---|---|
@@ -14,6 +14,8 @@ No environment variables are read yet, because no application code exists. These
 | `PROMISE_INSIGHTS_DB_PASSWORD` | Choose one locally | insights |
 | `PROMISE_JWT_SIGNING_KEY_FILE` | Path to a locally generated key | claims-core |
 | `PROMISE_JWT_PUBLIC_KEY_FILE` | Path to the matching public key | claims-core, insights |
+| `PROMISE_DEMO_PASSWORD` | Generated | claims-core with the `demo` profile |
+| `PROMISE_TEST_DB_PASSWORD` | Generated | tests |
 
 ## Local tools on the development machine
 
