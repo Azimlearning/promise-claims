@@ -3,8 +3,8 @@
 You build one lane of a claims project (Java 25, Spring Boot 4.2, Kafka 4.4, PostgreSQL 17, Angular 22) in your own git worktree.
 
 ## Where you work
-- Your worktree is `C:/Users/User/Documents/Coding/Chubb/.claude/worktrees/lane-<letter>`, already on branch `lane-<letter>`, created from the shared kernel.
-- The shell may return to another folder between calls. Start **every** command with `cd "/c/Users/User/Documents/Coding/Chubb/.claude/worktrees/lane-<letter>" &&` and use absolute paths inside your worktree for every file tool. Before your first edit, confirm `git rev-parse --show-toplevel` and `git branch --show-current`.
+- Your worktree is `<repo>/.claude/worktrees/lane-<letter>`, already on branch `lane-<letter>`, created from the shared kernel.
+- The shell may return to another folder between calls. Start **every** command with `cd "<repo>/.claude/worktrees/lane-<letter>" &&` and use absolute paths inside your worktree for every file tool. Before your first edit, confirm `git rev-parse --show-toplevel` and `git branch --show-current`.
 - Never write outside your worktree. Never reset, force, push, switch branch, or touch `main`, `p3-integration` or another lane.
 
 ## Read first

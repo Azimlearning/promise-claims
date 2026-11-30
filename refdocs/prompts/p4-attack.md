@@ -1,6 +1,6 @@
 # P4 attack prompt: rules for every reviewer
 
-You attack the integrated claims platform at commit `1d82f55` on branch `p3-integration` in `C:/Users/User/Documents/Coding/Chubb`. Read `CLAUDE.md`, `refdocs/promise-PRD.md` (sections 2.1, 3, 4), `refdocs/changelog/DECISIONS.md` and `contracts/` first.
+You attack the integrated claims platform at commit `1d82f55` on branch `p3-integration` in `<repo>`. Read `CLAUDE.md`, `refdocs/promise-PRD.md` (sections 2.1, 3, 4), `refdocs/changelog/DECISIONS.md` and `contracts/` first.
 
 ## Rules
 - **Read-only** in the main checkout. Never edit, commit, switch branch, push, or stop shared services. Never delete a Kafka topic.
