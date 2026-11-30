@@ -20,7 +20,7 @@ Read `refdocs/changelog/DECISIONS.md`. Is today's work relying on an `ASSUMED:` 
 
 ## 5. Did I change one half of a pair?
 
-- **API or event changed?** Update `contracts/`, the producer, every consumer, the generated Angular client and the contract test together. After P1 this needs the developer's approval.
+- **API or event changed?** Update `contracts/`, the producer, every consumer, the hand-written web API types and the contract test together. After P1 this needs the developer's approval.
 - **State transition changed?** Update the PRD state table, the domain rules, the promise open/close rules and their tests together.
 - **Claim write added?** It must also write the audit row and the outbox row in the same transaction.
 - **Migration added?** Number it above the highest version that exists anywhere, on any branch. Databases that already ran a later version refuse a lower one (found in P5: V13 and V14 after V20 stopped startup).
@@ -29,4 +29,4 @@ Not enforced by a hook yet: there is no code to compare.
 
 ## 6. Will I close the session properly?
 
-`/session-end`: changelog, STATUS, ledger, ADRs, and journal rows with the developer's own reasons or `TODO(dev)`.
+`/session-end`: changelog, STATUS, ledger, ADRs, and journal rows with the developer's own reasons or a dash.

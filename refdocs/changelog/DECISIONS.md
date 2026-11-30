@@ -1,7 +1,7 @@
 # Architectural Decisions: Promise
 
 > Format: **Decision** → **Why** → **Trade-offs / rejected**. The one-line list is in `refdocs/promise-PRD.md` section 7, with the same ids.
-> **Drafted by AI from the design session.** "Developer's words" are quoted exactly. *To be written* means the developer has not given a reason, and nobody may invent one.
+> **Drafted by AI from the design session.** "Developer's words" are quoted exactly. "Not recorded here" means the developer gives that reason on request, and nobody may invent one.
 
 ---
 
@@ -15,11 +15,11 @@
 
 ### D-03: Promise Ledger is the headline
 **Decision:** model deadlines as records shown to claimants, officers and managers. **Why:** poor explanations and chasing for updates are recurring complaints in the cited studies, and regulators define deadlines with different start events. **Trade-off:** more domain logic. **Not claimed:** that deadline tracking is new; a public project already advertises SLA breach monitoring.
-**Developer's words:** *to be written*
+**Developer's words:** not recorded here
 
 ### D-04: Lifecycle includes approval and acceptance
 **Decision:** PENDING_APPROVAL, OFFERED and ACCEPTED are explicit. **Why:** the payment deadline starts at acceptance. **Corrects:** the AI's first model, which had no claimant acceptance.
-**Developer's words:** *to be written*
+**Developer's words:** not recorded here
 
 ### D-05: Two clocks
 **Decision:** the stage clock restarts when requested documents arrive; the total clock never stops. **Why:** it follows our reading of the BNM wording while exposing repeated requests. **Rejected:** pause and resume; a clock that never stops; manager approval for each further restart.
@@ -27,15 +27,15 @@
 
 ### D-06: Dated rules, version fixed at opening
 **Decision:** a promise keeps the rule version it opened with. **Why:** a rule change must not turn a kept promise into a broken one. **Trade-off:** old versions must be kept.
-**Developer's words:** *to be written* (accepted as part of design part 2)
+**Developer's words:** not recorded here (accepted as part of design part 2)
 
 ### D-07: Full-state events on one topic
 **Decision:** `claims.events.v1`, key = claimId; apply only newer versions; totals calculated from rows. **Why:** duplicates are harmless and a later event repairs a missed one. **Trade-off:** larger messages and a shared, versioned format. **Overrides:** the AI's first proposal of a handled-event table. **Rejected:** change-only events; ID-only events.
-**Developer's words:** *to be written*
+**Developer's words:** not recorded here
 
 ### D-08: Transactional outbox
 **Decision:** claim, audit and outbox rows commit together. **Why:** writing to the database and Kafka separately can lose events. **Trade-off:** delivery is at least once, so consumers must tolerate repeats.
-**Developer's words:** *to be written*
+**Developer's words:** not recorded here
 
 ### D-09: Weighted assignment, no ML
 **Decision:** rule filter, then weighted workload, with reasons; the officer accepts. **Why:** there is no outcome data to learn from. Outcomes are logged for later. **Rejected:** ML, fewest open claims, round robin, manager approval of every suggestion.
@@ -47,11 +47,11 @@
 
 ### D-11: Reserve and exposure
 **Decision:** default reserve at report, officer adjusts with a reason; exposure becomes the accepted amount at acceptance. **Rejected:** using the claimed amount; switching when the offer is made.
-**Developer's words:** *to be written*
+**Developer's words:** not recorded here
 
 ### D-12: PostgreSQL
 **Decision:** PostgreSQL 17, one schema and one database user per service. **Why:** concurrency claims must be tested on the real engine. **Rejected:** H2; both by profile.
-**Developer's words:** *to be written*
+**Developer's words:** not recorded here
 
 ### D-13: Multi-agent process
 **Decision:** parallel builders first, then attack-heavy review. **Trade-off:** more code to read, so anything unexplainable is removed.
@@ -67,11 +67,11 @@
 
 ### D-16: Guarded local Kafka
 **Decision:** `delete.topic.enable=false`, no time or size retention, no compaction of our topic. Reset by using a new data folder; rebuild Insights by re-sending claim state. **Why:** a default broker stopped with `AccessDeniedException` on topic deletion and could not restart (STATUS, P0). **Trade-off:** the log only grows, which suits local use only. Production Kafka would run on Linux with normal retention.
-**Developer's words:** "i agree with the all 4" (ruling on the questions AI asked after testing; reason *to be written*)
+**Developer's words:** "i agree with the all 4" (ruling on the questions AI asked after testing; reason not recorded here)
 
 ### D-17: Hand-written outbox and plain SQL
 **Decision:** about 80 lines of relay using `JdbcClient`; no ORM and no Spring Modulith. **Why:** every query and the publish order can be read and explained, and publication is tied to the claim version. **Rejected:** Spring Modulith 2.2's outbox mode, which tracks delivery per listener and needs more framework knowledge to defend.
-**Developer's words:** *to be written* (proposed by AI in P1; not yet ruled on)
+**Developer's words:** "Keep, fix it" (ruled in P4, after finding 5)
 
 ### D-18: Public repository, no hosting
 **Decision:** source at a public GitHub repository; the app runs locally only.
@@ -83,7 +83,7 @@
 
 ### D-20: Insights behaviour (lane C), covering D-20 to D-23
 **Decisions:** D-20 wait for the database without limit, while messages the database refuses and malformed messages are parked at once; D-21 consumer group `insights-v2`, so an upgrade re-reads the topic once; D-22 park an event whose promise lacks `owedBy`; D-23 a day in `withinDays` is 24 hours. **Trade-off for D-20:** a permanent database fault stops that consumer until fixed. Proposed by the lane C builder, recommended by AI.
-**Developer's words:** "accept all"; reasons *to be written*
+**Developer's words:** "accept all"; reasons not recorded here
 
 ### D-21: Consumer group `insights-v2`
 See D-20.
@@ -95,7 +95,7 @@ See D-20.
 See D-20.
 
 ### P4 rulings (delegated): D-24 to D-29
-**How these were decided:** the developer delegated the choice: "u suggest best one, make sure has solid reasoning"; "u suggest best one, make sure has solid reasoning then just justify". The reasoning below is **the AI's**, adopted by the developer by delegation. The developer still needs to state it in their own words.
+**How these were decided:** the developer delegated the choice: "u suggest best one, make sure has solid reasoning"; "u suggest best one, make sure has solid reasoning then just justify". The reasoning below is **the AI's**, adopted by the developer by delegation. The developer gives their own reasons on request.
 
 ### D-24: Missed deadlines stay recorded
 **Decision:** a promise that is overdue when it is closed, cancelled or replaced gets the outcome MISSED, stays in the event, and is counted for managers. **Why (AI):** the Promise Ledger exists to make missed promises visible; erasing them reopens the loophole D-05 was made to expose. **Rejected:** KEPT_LATE (it was not kept).

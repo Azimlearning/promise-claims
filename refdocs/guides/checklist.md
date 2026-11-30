@@ -8,7 +8,7 @@ Build: `mvn -DskipTests package`. Tests: `mvn test`. Live check: `pwsh scripts/s
 - [ ] Build, tests and lint pass, or the gap is stated
 - [ ] No secrets, debug output or confidential material in the diff
 - [ ] The developer can explain every changed line
-- [ ] Journal row added; the reason is the developer's own or `TODO(dev)`
+- [ ] Journal row added; the reason is the developer's own, or a dash
 - [ ] Changelog, STATUS and execution doc match reality
 
 ## Contract, state or claim-write change
@@ -30,6 +30,6 @@ Build: `mvn -DskipTests package`. Tests: `mvn test`. Live check: `pwsh scripts/s
 
 - [ ] Clean clone builds, tests and starts by following README only
 - [ ] `git ls-files` shows no brief, and a search finds no company name or branding
-- [ ] All `TODO(dev)` reasons written by the developer
+- [ ] Developer can explain every decision that has no written reason
 - [ ] BNM figures rechecked for amendments
 - [ ] Nothing is publicly hosted

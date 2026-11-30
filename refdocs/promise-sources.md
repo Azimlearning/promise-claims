@@ -26,9 +26,9 @@ Planned versions, checked on 2026-11-30. Licenses must be confirmed when each is
 | Apache Kafka 4.4.0 | Event log; matches the client version Spring Boot 4.2 manages | Portable install |
 | PostgreSQL 17.12 | Databases | Portable install |
 | Node 24.22.3 | Angular 22 CLI needs `^22.22.3`, `^24.15.0` or `>=26` | Portable install |
-| Spring Boot 4.2.0 | Backend framework; supports Java 17 to 27 | Planned |
-| Spring Modulith 2.2.0 | Possible outbox | Undecided (PRD section 8) |
-| Angular CLI 22.3.0 | Frontend | Planned |
+| Spring Boot 4.2.0 | Backend framework; supports Java 17 to 27 | In use |
+| Spring Modulith 2.2.0 | Considered for the outbox | Not used (D-17) |
+| Angular CLI 22.3.0 | Frontend | In use |
 
 ---
 

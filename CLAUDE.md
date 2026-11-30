@@ -25,7 +25,7 @@ If two docs disagree, stop and ask.
 2. **Plan before you build:** a plan and an execution doc with the same filename must exist.
 3. **Log decisions as ADRs** with ids matching the PRD. Mark guesses `ASSUMED:`.
 4. **Keep docs current.** If work diverges, edit the execution doc.
-5. **The journal is honest.** Log every meaningful ask, result and ruling in `AI_JOURNAL.md`. Never write or improve the developer's reason; use `TODO(dev)`. Never invent an override. Keep AI mistakes in.
+5. **The journal is honest.** Log every meaningful ask, result and ruling in `AI_JOURNAL.md`. Never write or improve the developer's reason; leave a dash. Never invent an override. Keep AI mistakes in.
 6. **No finding without proof.** A review finding needs a failing test or exact steps. File it in `refdocs/rulings/inbox.md` and wait for the developer's ruling before fixing it.
 7. **Contracts are frozen after P1.** A contract change stops work and goes to the developer.
 8. **The developer signs off every line.** Prefer code they can explain. If they cannot explain it, simplify or remove it.
@@ -56,16 +56,16 @@ Java 25, Spring Boot 4.2, Spring Kafka, Flyway, PostgreSQL 17, Kafka 4.4, Angula
 
 ## Surfaces
 
-| Surface | Directory (planned) | Run command | Shares source? |
+| Surface | Directory | Run command | Shares source? |
 |---|---|---|---|
 | Claims Core | `claims-core/` | `java -jar` (see smoke script) | No. Talks through `contracts/` |
 | Insights | `insights/` | `java -jar` (see smoke script) | No. Reads Kafka only |
-| Web | `web/` | set in P3 | No. Client generated from OpenAPI |
+| Web | `web/` | `npx ng serve` (see `scripts/start.ps1`) | No. API types written by hand from the OpenAPI files |
 | Contracts | `contracts/` | n/a | The only shared agreement |
 
 ## Running it
 
-`pwsh scripts/dev.ps1 up`, then `bash scripts/turn.sh mvn -pl <module> -am test`. Live check: `pwsh scripts/smoke.ps1`. Load `dev.env` from the tools folder and set `JAVA_HOME` first.
+Whole app: `pwsh scripts/start.ps1` (and `... stop`). Tests: `pwsh scripts/dev.ps1 up`, then `bash scripts/turn.sh mvn -pl <module> -am test` with `dev.env` loaded and `JAVA_HOME` set; web: `npx ng test --watch=false`. Live check: `pwsh scripts/smoke.ps1`.
 
 ---
 

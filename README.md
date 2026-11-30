@@ -57,7 +57,7 @@ Automated check instead (stops the services when done): `pwsh scripts/dev.ps1 up
 
 | What | Command | Needs |
 |---|---|---|
-| Backend (283 tests) | `mvn test` | PostgreSQL on 5433 and Kafka on 9092, `PROMISE_TEST_DB_PASSWORD` |
+| Backend (299 tests) | `mvn test` | PostgreSQL on 5433 and Kafka on 9092, `PROMISE_TEST_DB_PASSWORD` |
 | Web (146 tests) | `cd web; npx ng test --watch=false` | Node |
 | Whole platform | `bash scripts/compose-smoke.sh` | Docker stack running |
 

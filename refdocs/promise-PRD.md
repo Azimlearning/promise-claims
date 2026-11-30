@@ -4,8 +4,8 @@
 
 - **Owner:** the candidate (sole developer, AI-assisted)
 - **Users:** claimants, claims officers, claims managers
-- **Status:** Scaffolded 2026-11-30, pre-implementation
-- **Last updated:** 2026-11-30
+- **Status:** P0 to P6 done on 2026-12-01; demo (P7) deferred
+- **Last updated:** 2026-12-01
 - **Source of record:** [promise-sources.md](promise-sources.md)
 - **Founding context:** a confidential take-home brief (kept out of git), the design session of 2026-11-30 recorded in [AI_JOURNAL.md](../AI_JOURNAL.md), and the research in the sources doc
 
