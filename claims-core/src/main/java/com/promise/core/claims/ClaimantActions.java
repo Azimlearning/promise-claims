@@ -23,7 +23,7 @@ class ClaimantActions {
 
     public Claim withdraw(UUID claimId, CurrentUser user, int version, String reason) {
         return commands.execute(claimId, user, version, "CLAIM_WITHDRAWN", reason, c -> {
-            ClaimChecks.inState(c, ClaimStatus.REPORTED, ClaimStatus.UNDER_REVIEW, ClaimStatus.INFO_REQUESTED,
+            ClaimChecks.inStateForClaimant(c, ClaimStatus.REPORTED, ClaimStatus.UNDER_REVIEW, ClaimStatus.INFO_REQUESTED,
                     ClaimStatus.PENDING_APPROVAL, ClaimStatus.OFFERED);
             return c.withStatus(ClaimStatus.WITHDRAWN);
         });
@@ -34,7 +34,7 @@ class ClaimantActions {
     public Claim answer(UUID claimId, CurrentUser user, int version, List<InfoItems.Answer> answers) {
         Instant at = commands.now();
         Claim after = commands.execute(claimId, user, version, "INFO_ANSWERED", null, at, c -> {
-            ClaimChecks.inState(c, ClaimStatus.INFO_REQUESTED);
+            ClaimChecks.inStateForClaimant(c, ClaimStatus.INFO_REQUESTED);
             Set<UUID> waiting = items.unanswered(c.id());
             for (InfoItems.Answer a : answers) {
                 if (!waiting.remove(a.itemId())) {
@@ -51,14 +51,14 @@ class ClaimantActions {
 
     public Claim acceptOffer(UUID claimId, CurrentUser user, int version) {
         return commands.execute(claimId, user, version, "OFFER_ACCEPTED", null, c -> {
-            ClaimChecks.inState(c, ClaimStatus.OFFERED);
+            ClaimChecks.inStateForClaimant(c, ClaimStatus.OFFERED);
             return c.withAccepted(c.offeredAmount()).withStatus(ClaimStatus.ACCEPTED);
         });
     }
 
     public Claim declineOffer(UUID claimId, CurrentUser user, int version, String reason) {
         return commands.execute(claimId, user, version, "OFFER_DECLINED", reason, c -> {
-            ClaimChecks.inState(c, ClaimStatus.OFFERED);
+            ClaimChecks.inStateForClaimant(c, ClaimStatus.OFFERED);
             ClaimChecks.reasonGiven(reason);
             return c.withOffer(null).withStatus(ClaimStatus.UNDER_REVIEW);
         });

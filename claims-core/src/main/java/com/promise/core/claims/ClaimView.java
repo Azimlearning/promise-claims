@@ -27,7 +27,8 @@ public record ClaimView(UUID claimId, String claimNumber, int version, ClaimStat
         boolean offerVisible = c.offeredAmount() != null && (!viewer.isClaimant() || c.status() == ClaimStatus.OFFERED
                 || c.status() == ClaimStatus.ACCEPTED || c.status() == ClaimStatus.SETTLED);
         Money offer = offerVisible ? new Money(ClaimEvent.money(c.offeredAmount()), c.currency()) : null;
-        return new ClaimView(c.id(), c.claimNumber(), c.version(), c.status(), c.market(), c.line(), c.incidentDate(),
+        ClaimStatus status = viewer.isClaimant() ? c.status().asSeenByClaimant() : c.status();
+        return new ClaimView(c.id(), c.claimNumber(), c.version(), status, c.market(), c.line(), c.incidentDate(),
                 c.location(), c.description(), c.reportedAt(), c.officerName(), reserve, offer, infoItems, promises,
                 new Clocks(c.reportedAt(), c.stageStartedAt(), c.stageRestarts(), c.lastRestartReason()));
     }

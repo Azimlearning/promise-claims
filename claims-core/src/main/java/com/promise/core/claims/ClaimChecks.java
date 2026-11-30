@@ -17,8 +17,17 @@ public final class ClaimChecks {
     }
 
     public static void inState(Claim claim, ClaimStatus... allowed) {
+        inState(claim, claim.status(), allowed);
+    }
+
+    /** The same check, but the message names the status the claimant sees (D-28). */
+    public static void inStateForClaimant(Claim claim, ClaimStatus... allowed) {
+        inState(claim, claim.status().asSeenByClaimant(), allowed);
+    }
+
+    private static void inState(Claim claim, ClaimStatus shown, ClaimStatus... allowed) {
         if (!Arrays.asList(allowed).contains(claim.status())) {
-            throw new RuleViolation("WRONG_STATE", "This cannot be done while the claim is " + claim.status());
+            throw new RuleViolation("WRONG_STATE", "This cannot be done while the claim is " + shown);
         }
     }
 

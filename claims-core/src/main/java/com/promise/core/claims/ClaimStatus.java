@@ -20,6 +20,11 @@ public enum ClaimStatus {
         return MOVES.getOrDefault(this, Set.of()).contains(next);
     }
 
+    /** Approval is internal (D-28): to the claimant a claim waiting for a manager is still under review. */
+    public ClaimStatus asSeenByClaimant() {
+        return this == PENDING_APPROVAL ? UNDER_REVIEW : this;
+    }
+
     public boolean isClosed() {
         return this == SETTLED || this == REJECTED || this == WITHDRAWN;
     }
