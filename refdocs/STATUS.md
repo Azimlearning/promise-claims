@@ -2,7 +2,7 @@
 
 > Read this first. Phases come from `refdocs/promise-PRD.md` section 6. Status never rounds up.
 
-**Right now:** every flow in the contracts is built on branch `p3-integration` (not yet in `main`). P4 found 6 problems, filed in `rulings/inbox.md`; one is high severity (an overdue promise can be erased). Next: the developer rules on the findings, then P5 fixes the accepted ones.
+**Right now:** every flow in the contracts is built on branch `p3-integration` (not yet in `main`). P4 found 15 problems (`rulings/inbox.md`). Findings 1 to 6 are fixed in P5; 7 to 15 are test gaps awaiting a ruling. Next: the refute review of the fixes, then P6.
 
 ## Phase checklist
 
@@ -12,8 +12,8 @@
 | P1 | Freeze contracts | 🔶 Written and parsed; not reviewed by the developer, who said to proceed. No full OpenAPI linter run |
 | P2 | Skeleton | ✅ Done |
 | P3 | Parallel build | ✅ Done on `p3-integration`: 255 backend + 135 web tests pass; live check passes. Web app never run against the live backend |
-| P4 | Attack | 🔶 4 of 5 reviewers reported; 6 findings await rulings; sabotage review still running |
-| P5 | Fix and refute | ⬜ Not started |
+| P4 | Attack | ✅ 5 reviewers; 15 findings filed with proof |
+| P5 | Fix and refute | 🔶 Findings 1-6 fixed: 283 backend and 146 web tests pass, live check passes. Refute review running; findings 7-15 await a ruling |
 | P6 | Prove | ⬜ Not started |
 | P7 | Demo and walkthrough | ⬜ Deferred by the developer |
 
@@ -34,6 +34,9 @@
 | 2026-12-01 | Lane reruns | Each lane's tests rerun by the main session | A 117/117, C 36/36, D 135/135 |
 | 2026-12-01 | Integration | `mvn test` on all merged lanes | First run: 14 errors (lane B test deleted append-only promises); after fix 255/255 |
 | 2026-12-01 | Live check | `scripts/smoke.ps1` on the merged build | Passed; Insights recovered 35 s after a crash (first run failed: test waited less than Kafka's 45 s session timeout) |
+| 2026-12-01 | P5 lanes | Each lane rerun by the main session | Core 239/239, Insights 44/44, web 146/146 |
+| 2026-12-01 | P5 integration | `mvn test` after merging | 283/283 |
+| 2026-12-01 | P5 live check | `scripts/smoke.ps1` on the existing local database | First run: claims-core refused to start (V13, V14 below an applied V20). Renumbered to V30, V31; then passed |
 
 ## Toolchain results (P0, 2026-11-30)
 

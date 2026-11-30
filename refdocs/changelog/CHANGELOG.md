@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### 2026-12-01: P5 fixes
+- **Changed:** findings 1 to 6 fixed by three builders (core, Insights, web); contract additions (MISSED, missed count, officer list, sign-in 429); one demo password per user.
+- **Decided:** D-24 to D-29, delegated by the developer to the AI.
+- **Deviations:** P5 migrations were first numbered V13 and V14 and had to become V30 and V31 (preflight question 5 now says why).
+- **Verified:** 283 backend and 146 web tests; live check on an upgraded database. Every fix's proof test failed before the fix and passes after.
+- **Known issues / next steps:** refute review; findings 7 to 15; P6.
+
 ### 2026-12-01: P3 build and P4 attack
 - **Changed:** shared kernel; lanes A (lifecycle, promises, approvals), B (assignment), C (Insights reports), D (Angular app), merged on `p3-integration`. Builder and reviewer prompts saved in `refdocs/prompts/`.
 - **Decided:** D-20 to D-23 (Insights behaviour). Lane A and B decisions await rulings.
