@@ -1,0 +1,10 @@
+**/target
+**/node_modules
+web/dist
+web/.angular
+.git
+.claude
+.env
+.env.*
+*.docx
+*.pdf

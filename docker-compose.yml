@@ -1,0 +1,98 @@
+# Runs the whole platform locally: docker compose up --build, then open http://localhost:8080
+# Values come from a .env file next to this one (copy .env.example; never commit .env).
+# Every port is bound to 127.0.0.1 only: this is for local use, never public hosting.
+name: promise
+
+x-required: &required-env
+  PROMISE_CORE_DB_PASSWORD: ${PROMISE_CORE_DB_PASSWORD:?set it in .env}
+  PROMISE_INSIGHTS_DB_PASSWORD: ${PROMISE_INSIGHTS_DB_PASSWORD:?set it in .env}
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      <<: *required-env
+      POSTGRES_PASSWORD: ${PROMISE_POSTGRES_ADMIN_PASSWORD:?set it in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres-init.sh:/docker-entrypoint-initdb.d/10-promise.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d promise"]
+      interval: 3s
+      retries: 30
+
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      retries: 30
+
+  # Makes the token signing key pair once. Only claims-core can read the private key.
+  keys:
+    image: alpine:3.22
+    command: ["sh", "-c", "test -f /keys/private.pem || (apk add --no-cache openssl >/dev/null && openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /keys/private.pem && openssl pkey -in /keys/private.pem -pubout -out /keys/public.pem && chmod 0644 /keys/public.pem && chown 10001 /keys/private.pem && chmod 0400 /keys/private.pem)"]
+    volumes:
+      - keys:/keys
+
+  claims-core:
+    build: { context: ., dockerfile: deploy/service.Dockerfile, args: { MODULE: claims-core } }
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      keys: { condition: service_completed_successfully }
+    environment:
+      <<: *required-env
+      SPRING_PROFILES_ACTIVE: demo
+      PROMISE_CORE_DB_URL: jdbc:postgresql://postgres:5432/promise?currentSchema=core
+      PROMISE_KAFKA: kafka:9092
+      PROMISE_JWT_SIGNING_KEY_FILE: /keys/private.pem
+      PROMISE_JWT_PUBLIC_KEY_FILE: /keys/public.pem
+      PROMISE_DEMO_PASSWORD_AINA: ${PROMISE_DEMO_PASSWORD_AINA:?set it in .env}
+      PROMISE_DEMO_PASSWORD_OMAR: ${PROMISE_DEMO_PASSWORD_OMAR:?set it in .env}
+      PROMISE_DEMO_PASSWORD_MEI: ${PROMISE_DEMO_PASSWORD_MEI:?set it in .env}
+    volumes:
+      - keys:/keys:ro
+    ports: ["127.0.0.1:8081:8081"]
+
+  insights:
+    build: { context: ., dockerfile: deploy/service.Dockerfile, args: { MODULE: insights } }
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      keys: { condition: service_completed_successfully }
+    environment:
+      <<: *required-env
+      PROMISE_INSIGHTS_DB_URL: jdbc:postgresql://postgres:5432/promise?currentSchema=insights
+      PROMISE_KAFKA: kafka:9092
+      PROMISE_JWT_PUBLIC_KEY_FILE: /keys/public.pem
+    volumes:
+      - keys:/keys:ro
+    ports: ["127.0.0.1:8082:8082"]
+
+  web:
+    build: { context: ., dockerfile: deploy/web.Dockerfile }
+    depends_on: [claims-core, insights]
+    ports: ["127.0.0.1:8080:80"]
+
+volumes:
+  pgdata:
+  kafkadata:
+  keys:
