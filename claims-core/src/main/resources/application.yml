@@ -52,6 +52,12 @@ promise:
     group: assignment-suggester
     suggestion-ttl: 4h
     expiry-check: 1m
+  # Failed sign-ins allowed in one window before the next attempt gets 429 (D-26). Per user: enough for typing
+  # mistakes, few enough that guessing is slow. Per address: higher, since several people may share one address.
+  login:
+    max-failures-per-user: 5
+    max-failures-per-address: 20
+    window: 15m
   jwt:
     issuer: promise-core
     lifetime: 1h
