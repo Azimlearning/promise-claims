@@ -16,6 +16,11 @@ spring:
         "[max.block.ms]": 5000
         "[request.timeout.ms]": 4000
         "[delivery.timeout.ms]": 8000
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
   mvc:
     problemdetails:
       enabled: true
@@ -40,6 +45,11 @@ promise:
   outbox:
     enabled: true
     delay-ms: 500
+  assignment:
+    enabled: true
+    group: assignment-suggester
+    suggestion-ttl: 4h
+    expiry-check: 1m
   jwt:
     issuer: promise-core
     lifetime: 1h
