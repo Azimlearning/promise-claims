@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -37,9 +38,19 @@ public class PromiseReader {
                 .query((rs, row) -> map(rs, now)).list();
     }
 
-    public List<Published> published(UUID claimId) {
-        return shown(claimId).stream().map(p -> new Published(p.promiseId(), p.type(), p.owedBy(), p.openedAt(), p.dueAt(),
-                p.closedAt(), p.outcome(), p.ruleId(), p.ruleVersion())).toList();
+    /**
+     * What an event carries (D-25): open and MISSED promises, and those this change closed. Older kept and cancelled
+     * ones are left out, so a claim's events do not grow with every change. It relies on a command writing one time.
+     */
+    public List<Published> published(UUID claimId, Instant changedAt) {
+        return jdbc.sql("""
+                        select * from promise where claim_id = :claim and (outcome in ('OPEN', 'MISSED') or closed_at = :at)
+                        order by opened_at, type
+                        """)
+                .param("claim", claimId).param("at", changedAt.atOffset(ZoneOffset.UTC))
+                .query((rs, row) -> map(rs, changedAt)).list().stream()
+                .map(p -> new Published(p.promiseId(), p.type(), p.owedBy(), p.openedAt(), p.dueAt(), p.closedAt(),
+                        p.outcome(), p.ruleId(), p.ruleVersion())).toList();
     }
 
     private static Shown map(ResultSet rs, Instant now) throws SQLException {

@@ -38,6 +38,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/login", "/actuator/health/**").permitAll()
+                        // Pool, disk and every API path with counts: for staff, not claimants (D-27).
+                        .requestMatchers("/actuator/metrics", "/actuator/metrics/**").hasAnyRole("OFFICER", "MANAGER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(roles()))

@@ -45,9 +45,14 @@ if (-not (Test-Path $envFile)) {
   $priv = Join-Path $T 'jwt-private.pem'; $pub = Join-Path $T 'jwt-public.pem'
   Set-Content $priv $rsa.ExportPkcs8PrivateKeyPem(); Set-Content $pub $rsa.ExportSubjectPublicKeyInfoPem()
   @("PROMISE_CORE_DB_PASSWORD=$(New-Password)", "PROMISE_INSIGHTS_DB_PASSWORD=$(New-Password)", "PROMISE_TEST_DB_PASSWORD=$(New-Password)",
-    "PROMISE_DEMO_PASSWORD=$(New-Password)", "PROMISE_JWT_SIGNING_KEY_FILE=$priv", "PROMISE_JWT_PUBLIC_KEY_FILE=$pub") | Set-Content $envFile
+    "PROMISE_JWT_SIGNING_KEY_FILE=$priv", "PROMISE_JWT_PUBLIC_KEY_FILE=$pub") | Set-Content $envFile
 }
 $v = @{}; Get-Content $envFile | ForEach-Object { $k, $x = $_ -split '=', 2; $v[$k] = $x }
+# Each demo user has their own password (D-26). A dev.env made before that gets the missing ones added.
+foreach ($user in 'aina', 'omar', 'mei') {
+  $k = "PROMISE_DEMO_PASSWORD_$($user.ToUpper())"
+  if (-not $v[$k]) { $v[$k] = New-Password; Add-Content $envFile "$k=$($v[$k])" }
+}
 
 foreach ($db in 'promise', 'promise_test') {
   if (-not (Invoke-Sql 'postgres' "select 1 from pg_database where datname='$db'")) { Invoke-Sql 'postgres' "create database $db" }

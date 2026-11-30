@@ -8,6 +8,7 @@ import com.promise.core.claims.ClaimStatus;
 import com.promise.core.claims.PromiseReader;
 import com.promise.core.claims.PromiseReader.Shown;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -75,6 +76,7 @@ abstract class LifecycleTestBase extends CoreTestBase {
 
     @AfterEach
     void realTime() {
+        clock.tickOnEveryRead(Duration.ZERO);
         clock.real();
     }
 

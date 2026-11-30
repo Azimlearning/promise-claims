@@ -2,6 +2,7 @@ package com.promise.core.assignment;
 
 import com.promise.core.auth.CurrentUser;
 import com.promise.core.claims.ClaimView;
+import com.promise.core.claims.ClaimView.Money;
 import com.promise.core.claims.ClaimViews;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -32,14 +33,26 @@ class AssignmentController {
                         @NotBlank @Size(min = 3, max = 1000) String reason) {
     }
 
+    record Officer(UUID officerId, String displayName, List<String> lines, Money authorityLimit) {
+    }
+
     private final AssignmentService assignment;
     private final QueueReader queue;
     private final ClaimViews views;
+    private final AssignmentRepository repository;
 
-    AssignmentController(AssignmentService assignment, QueueReader queue, ClaimViews views) {
+    AssignmentController(AssignmentService assignment, QueueReader queue, ClaimViews views, AssignmentRepository repository) {
         this.assignment = assignment;
         this.queue = queue;
         this.views = views;
+        this.repository = repository;
+    }
+
+    /** Only the manager's own market, the same rule the reassignment itself enforces. */
+    @GetMapping("/api/officers")
+    @PreAuthorize("hasRole('MANAGER')")
+    List<Officer> officers(@AuthenticationPrincipal Jwt jwt) {
+        return repository.officersFor(CurrentUser.from(jwt).market());
     }
 
     @GetMapping("/api/queue")

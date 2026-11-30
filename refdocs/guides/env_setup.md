@@ -2,11 +2,11 @@
 
 > Never commit a real value. `.env*` is git-ignored; `.env.example` carries names with blank values.
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Required variables
 
-`scripts/dev.ps1 up` generates these into `dev.env` in the tools folder:
+`scripts/dev.ps1 up` generates these into `dev.env` in the tools folder. An older `dev.env` gets any missing demo passwords added; the old shared `PROMISE_DEMO_PASSWORD` is no longer read.
 
 | Variable | Where to get it | Read by |
 |---|---|---|
@@ -14,7 +14,9 @@ Last updated: 2026-11-30
 | `PROMISE_INSIGHTS_DB_PASSWORD` | Choose one locally | insights |
 | `PROMISE_JWT_SIGNING_KEY_FILE` | Path to a locally generated key | claims-core |
 | `PROMISE_JWT_PUBLIC_KEY_FILE` | Path to the matching public key | claims-core, insights |
-| `PROMISE_DEMO_PASSWORD` | Generated | claims-core with the `demo` profile |
+| `PROMISE_DEMO_PASSWORD_AINA` | Generated, one per demo user (D-26) | claims-core with the `demo` profile; `scripts/smoke.ps1` |
+| `PROMISE_DEMO_PASSWORD_OMAR` | Generated | claims-core with the `demo` profile; `scripts/smoke.ps1` |
+| `PROMISE_DEMO_PASSWORD_MEI` | Generated | claims-core with the `demo` profile; `scripts/smoke.ps1` |
 | `PROMISE_TEST_DB_PASSWORD` | Generated | tests |
 
 ## Local tools on the development machine

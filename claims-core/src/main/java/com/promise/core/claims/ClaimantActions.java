@@ -2,6 +2,7 @@ package com.promise.core.claims;
 
 import com.promise.core.auth.CurrentUser;
 import com.promise.core.web.ApiExceptions.RuleViolation;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -31,7 +32,8 @@ class ClaimantActions {
     /** The claim moves on only when the last item is answered. */
     @Transactional
     public Claim answer(UUID claimId, CurrentUser user, int version, List<InfoItems.Answer> answers) {
-        Claim after = commands.execute(claimId, user, version, "INFO_ANSWERED", null, c -> {
+        Instant at = commands.now();
+        Claim after = commands.execute(claimId, user, version, "INFO_ANSWERED", null, at, c -> {
             ClaimChecks.inState(c, ClaimStatus.INFO_REQUESTED);
             Set<UUID> waiting = items.unanswered(c.id());
             for (InfoItems.Answer a : answers) {
@@ -40,10 +42,10 @@ class ClaimantActions {
                 }
             }
             return waiting.isEmpty()
-                    ? c.withStatus(ClaimStatus.UNDER_REVIEW).withStageRestarted(commands.now(), "All requested information arrived")
+                    ? c.withStatus(ClaimStatus.UNDER_REVIEW).withStageRestarted(at, "All requested information arrived")
                     : c;
         });
-        items.answer(claimId, answers, commands.now());
+        items.answer(claimId, answers, at);
         return after;
     }
 

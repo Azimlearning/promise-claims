@@ -16,9 +16,15 @@ import org.springframework.stereotype.Component;
 @Component
 class PromiseLedger implements ClaimChangeHook {
 
+    /**
+     * Kept after the due time is KEPT_LATE. Dropped after the due time is MISSED, whatever dropped it (D-24):
+     * only a promise that was not yet due may be CANCELLED, so a missed deadline cannot be erased.
+     */
     private static final String CLOSE = """
             update promise set closed_at = :at,
-                outcome = case when :outcome = 'KEPT' and :at > due_at then 'KEPT_LATE' else :outcome end
+                outcome = case when :at <= due_at then :outcome
+                               when :outcome = 'KEPT' then 'KEPT_LATE'
+                               else 'MISSED' end
             where claim_id = :claim and outcome = 'OPEN'
             """;
 

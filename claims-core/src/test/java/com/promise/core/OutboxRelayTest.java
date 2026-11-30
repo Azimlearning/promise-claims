@@ -29,7 +29,7 @@ class OutboxRelayTest extends CoreTestBase {
                 ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:1", ProducerConfig.MAX_BLOCK_MS_CONFIG, 1000),
                 new StringSerializer(), new StringSerializer());
         try {
-            int sent = new OutboxRelay(jdbc, new KafkaTemplate<>(noBroker), Clock.systemUTC(), "unreachable").publishPending();
+            int sent = new OutboxRelay(jdbc, new KafkaTemplate<>(noBroker), Clock.systemUTC(), "unreachable", 5).publishPending();
             assertThat(sent).isZero();
             assertThat(waiting()).as("the claim is safe and its event still waits").isEqualTo(1);
         } finally {
@@ -42,6 +42,6 @@ class OutboxRelayTest extends CoreTestBase {
     }
 
     private long waiting() {
-        return jdbc.sql("select count(*) from outbox where published_at is null").query(Long.class).single();
+        return jdbc.sql("select count(*) from outbox where published_at is null and parked_at is null").query(Long.class).single();
     }
 }

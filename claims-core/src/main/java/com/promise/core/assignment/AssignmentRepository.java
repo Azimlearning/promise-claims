@@ -2,6 +2,7 @@ package com.promise.core.assignment;
 
 import com.promise.core.assignment.AssignmentScoring.Choice;
 import com.promise.core.assignment.Suggestion.Outcome;
+import com.promise.core.claims.ClaimView.Money;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -60,6 +61,22 @@ class AssignmentRepository {
         return jdbc.sql(OFFICERS + " and u.id = :id").param("id", id)
                 .param("complex", AssignmentScoring.COMPLEX_ABOVE).param("soon", utc(now.plus(AssignmentScoring.URGENT_WITHIN)))
                 .query(AssignmentRepository::officer).optional();
+    }
+
+    /** Officers a manager may pick when reassigning: those with a profile, in the manager's market, by name. */
+    List<AssignmentController.Officer> officersFor(String market) {
+        return jdbc.sql("""
+                        select u.id, u.display_name, p.authority_limit, m.currency,
+                            array(select l.line from staff_line l where l.user_id = u.id order by l.line) as lines
+                        from app_user u join staff_profile p on p.user_id = u.id join market m on m.code = u.market
+                        where u.role = 'OFFICER' and u.market = :market
+                        order by u.display_name, u.id
+                        """)
+                .param("market", market)
+                .query((rs, row) -> new AssignmentController.Officer(rs.getObject("id", UUID.class), rs.getString("display_name"),
+                        List.of((String[]) rs.getArray("lines").getArray()),
+                        new Money(rs.getBigDecimal("authority_limit").setScale(2).toPlainString(), rs.getString("currency"))))
+                .list();
     }
 
     boolean everSuggested(UUID claimId) {

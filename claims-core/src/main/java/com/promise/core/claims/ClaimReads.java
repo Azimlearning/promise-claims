@@ -1,5 +1,6 @@
 package com.promise.core.claims;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.promise.core.auth.CurrentUser;
 import com.promise.core.claims.ClaimView.Money;
 import com.promise.core.web.ApiExceptions.NotFound;
@@ -24,7 +25,9 @@ class ClaimReads {
     record Page(List<ClaimView> items, int page, int size, long total) {
     }
 
-    record TimelineEntry(Instant at, String action, String actorName, String fromStatus, String toStatus, String reason) {
+    /** actorName is left out of the JSON when there is none, as the contract has it as an optional string. */
+    record TimelineEntry(Instant at, String action, @JsonInclude(JsonInclude.Include.NON_NULL) String actorName,
+                         String fromStatus, String toStatus, String reason) {
     }
 
     record PolicyView(UUID policyId, String policyNumber, String line, String market, LocalDate coverFrom,
@@ -40,8 +43,7 @@ class ClaimReads {
             "OFFER_MADE", "OFFER_APPROVED", "OFFER_ACCEPTED", "OFFER_DECLINED", "CLAIM_REJECTED", "PAYMENT_RECORDED",
             "CLAIM_WITHDRAWN");
     /** Written by staff for staff, so the claimant sees the step but not the reason. */
-    private static final Set<String> REASON_IS_INTERNAL = Set.of("ASSIGNMENT_ACCEPTED", "REASSIGNED", "ASSESSMENT_RECORDED",
-            "OFFER_APPROVED");
+    private static final Set<String> REASON_IS_INTERNAL = Set.of("ASSIGNMENT_ACCEPTED", "REASSIGNED", "ASSESSMENT_RECORDED");
 
     private final JdbcClient jdbc;
     private final ClaimRepository claims;
@@ -83,7 +85,7 @@ class ClaimReads {
         if (!user.isClaimant()) {
             return all;
         }
-        return all.stream().filter(e -> CLAIMANT_SEES.contains(e.action())).map(ClaimReads::withoutInternalReason).toList();
+        return all.stream().filter(e -> CLAIMANT_SEES.contains(e.action())).map(ClaimReads::forClaimant).toList();
     }
 
     List<PolicyView> policies(CurrentUser user) {
@@ -91,7 +93,11 @@ class ClaimReads {
                 .param("holder", user.id()).query(ClaimReads::policy).list();
     }
 
-    private static TimelineEntry withoutInternalReason(TimelineEntry e) {
+    private static TimelineEntry forClaimant(TimelineEntry e) {
+        if (e.action().equals("OFFER_APPROVED")) {
+            // The approval is internal (D-28): the claimant learns the offer is ready, not who approved it or why.
+            return new TimelineEntry(e.at(), "OFFER_READY", null, e.fromStatus(), e.toStatus(), null);
+        }
         return REASON_IS_INTERNAL.contains(e.action())
                 ? new TimelineEntry(e.at(), e.action(), e.actorName(), e.fromStatus(), e.toStatus(), null) : e;
     }

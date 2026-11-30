@@ -1,12 +1,15 @@
 package com.promise.core.auth;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -37,10 +40,13 @@ public class LoginController {
     private final JwtEncoder tokens;
     private final JwtSettings settings;
     private final Clock clock;
+    private final LoginLimiter limiter;
     private final String unusedHash;
 
-    public LoginController(JdbcClient jdbc, PasswordEncoder passwords, JwtEncoder tokens, JwtSettings settings, Clock clock) {
+    public LoginController(JdbcClient jdbc, PasswordEncoder passwords, JwtEncoder tokens, JwtSettings settings, Clock clock,
+                           LoginLimiter limiter) {
         this.jdbc = jdbc;
+        this.limiter = limiter;
         this.passwords = passwords;
         this.tokens = tokens;
         this.settings = settings;
@@ -49,7 +55,17 @@ public class LoginController {
     }
 
     @PostMapping("/api/auth/login")
-    ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
+    ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        String address = http.getRemoteAddr();
+        Optional<Duration> wait = limiter.tryAttempt(request.username(), address);
+        if (wait.isPresent()) {
+            long seconds = Math.max(1, (wait.get().toMillis() + 999) / 1000);
+            ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many failed sign-ins. Try again in " + seconds + " seconds.");
+            problem.setProperty("code", "TOO_MANY_LOGIN_ATTEMPTS");
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                    .body(problem);
+        }
         Optional<Account> account = jdbc.sql("""
                         select id, display_name, role, market, password_hash from app_user where username = :username
                         """)
@@ -61,6 +77,7 @@ public class LoginController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Wrong username or password"));
         }
+        limiter.succeeded(request.username(), address);
         Account user = account.get();
         Instant now = clock.instant();
         Instant expires = now.plus(settings.lifetime());

@@ -39,7 +39,7 @@ public class ClaimChangeRecorder {
                 .param("actor", actorId).param("reason", reason).param("correlation", correlationId)
                 .param("at", ClaimRepository.utc(at)).update();
 
-        var event = new ClaimEvent(UUID.randomUUID(), action, 1, at, correlationId, ClaimEvent.stateOf(after, promises.published(after.id())));
+        var event = new ClaimEvent(UUID.randomUUID(), action, 1, at, correlationId, ClaimEvent.stateOf(after, promises.published(after.id(), at)));
         jdbc.sql("""
                         insert into outbox (event_id, claim_id, claim_version, payload, created_at)
                         values (:event, :claim, :version, :payload, :at)
