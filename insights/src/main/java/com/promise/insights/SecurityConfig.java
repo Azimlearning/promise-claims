@@ -29,6 +29,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a.requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers("/api/insights/**").hasRole("MANAGER")
+                        // Metrics list every path with counts and the state of the pool: managers only (D-27).
+                        .requestMatchers("/actuator/metrics", "/actuator/metrics/**").hasRole("MANAGER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(roles()))
