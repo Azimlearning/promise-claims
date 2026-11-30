@@ -21,7 +21,8 @@ export type PromiseType =
   | 'DECIDE'
   | 'PAY'
   | 'PROVIDE_INFO';
-export type PromiseOutcome = 'OPEN' | 'KEPT' | 'KEPT_LATE' | 'CANCELLED';
+/** MISSED: still unkept when it fell away (D-24). CANCELLED: it fell away before it was due. */
+export type PromiseOutcome = 'OPEN' | 'KEPT' | 'KEPT_LATE' | 'MISSED' | 'CANCELLED';
 export type QueueKind = 'SUGGESTED' | 'OPEN' | 'MINE';
 
 /** The amount stays a string from the server to the screen. It is never turned into a number. */
@@ -222,6 +223,8 @@ export interface WorkloadRow {
   officerId: string | null;
   openClaims: number;
   overduePromises: number;
+  /** Insurer promises recorded as MISSED on this officer's claims, open or closed (D-24). */
+  missedPromises: number;
   stageRestarts: number;
 }
 

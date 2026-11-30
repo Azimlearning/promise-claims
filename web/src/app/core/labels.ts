@@ -30,6 +30,7 @@ export const OUTCOME_LABELS: Record<PromiseOutcome, string> = {
   OPEN: 'Open',
   KEPT: 'Kept on time',
   KEPT_LATE: 'Kept late',
+  MISSED: 'Missed',
   CANCELLED: 'No longer needed',
 };
 

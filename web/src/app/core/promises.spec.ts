@@ -10,6 +10,7 @@ describe('groupPromises', () => {
     ]);
     expect(groups.insurer.map((p) => p.promiseId)).toEqual(['early', 'late']);
     expect(groups.claimant.map((p) => p.promiseId)).toEqual(['mine']);
+    expect(groups.missed).toEqual([]);
     expect(groups.finished).toEqual([]);
   });
 
@@ -30,6 +31,18 @@ describe('groupPromises', () => {
     expect(groups.insurer).toEqual([]);
     expect(groups.claimant).toEqual([]);
     expect(groups.finished.map((p) => p.promiseId)).toEqual(['late', 'cancelled', 'kept']);
+  });
+
+  it('keeps the deadlines we missed with "Waiting on us", newest first, and out of finished (D-24)', () => {
+    const groups = groupPromises([
+      claimPromise({ promiseId: 'older', type: 'ASSESS', outcome: 'MISSED', closedAt: '2026-12-10T00:00:00Z', overdue: true }),
+      claimPromise({ promiseId: 'newer', type: 'DECIDE', outcome: 'MISSED', closedAt: '2026-12-12T00:00:00Z', overdue: true }),
+      claimPromise({ promiseId: 'theirs', type: 'PROVIDE_INFO', owedBy: 'CLAIMANT', outcome: 'MISSED', closedAt: '2026-12-11T00:00:00Z' }),
+      claimPromise({ promiseId: 'kept', outcome: 'KEPT', closedAt: '2026-12-01T00:00:00Z' }),
+    ]);
+    expect(groups.missed.map((p) => p.promiseId)).toEqual(['newer', 'older']);
+    expect(groups.finished.map((p) => p.promiseId)).toEqual(['theirs', 'kept']);
+    expect(groups.insurer).toEqual([]);
   });
 
   it('does not change the list it was given', () => {

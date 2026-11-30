@@ -72,6 +72,20 @@ describe('figures', () => {
     expect(text(section(host, 'Exposure'))).not.toContain('unavailable');
   });
 
+  it('shows the missed promises for each officer next to the overdue ones (D-24)', async () => {
+    const fixture = await create(Figures);
+    backend.expectOne('/api/insights/workload').flush({
+      asOf: '2026-12-01T02:00:00Z',
+      rows: [{ officerId: 'officer-1', openClaims: 4, overduePromises: 1, missedPromises: 7, stageRestarts: 2 }],
+    });
+    await fixture.whenStable();
+    const workload = section(host, 'Workload');
+    const headings = [...workload.querySelectorAll('thead th')].map((th) => text(th));
+    expect(headings).toContain('Missed promises');
+    const cells = [...workload.querySelectorAll('tbody tr td')].map((td) => text(td));
+    expect(cells[headings.indexOf('Missed promises') - 1]).toBe('7');
+  });
+
   it('asks for promises at risk within the chosen days, and refuses more than 60', async () => {
     const fixture = await create(Figures);
     backend.expectOne('/api/insights/promises-at-risk?withinDays=3');
