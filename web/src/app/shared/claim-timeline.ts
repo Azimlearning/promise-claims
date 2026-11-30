@@ -17,7 +17,7 @@ import { LoadState } from './load-state';
         <ol class="plain">
           @for (e of list; track $index) {
             <li>
-              <h3>{{ e.action | label: 'words' }}</h3>
+              <h3>{{ e.action | label: 'action' }}</h3>
               <p>{{ e.at | instant }}@if (e.actorName) {, {{ e.actorName }}}</p>
               @if (e.fromStatus !== e.toStatus) {
                 <p>Now: {{ e.toStatus | label: 'status' }}</p>

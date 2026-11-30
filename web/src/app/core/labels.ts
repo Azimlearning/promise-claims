@@ -34,6 +34,11 @@ export const OUTCOME_LABELS: Record<PromiseOutcome, string> = {
   CANCELLED: 'No longer needed',
 };
 
+/** Timeline actions that need different words from the code. The rest are read from the code itself. */
+export const ACTION_LABELS: Partial<Record<string, string>> = {
+  OFFER_READY: 'Your offer is ready',
+};
+
 /** Looks up a label, and falls back to readable words if the server sends a code this app does not know. */
 export function label(labels: Partial<Record<string, string>>, code: string): string {
   return labels[code] ?? words(code);
