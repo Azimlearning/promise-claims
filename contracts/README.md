@@ -10,7 +10,7 @@ The only agreement shared by claims-core, insights and web. **After approval, a 
 
 ## Event rules
 
-- Topic `claims.events.v1`, key = `claimId`. Dead letters go to `claims.events.v1.DLT`.
+- Topic `claims.events.v1`, key = `claimId`.
 - One command, one claim version, one event with the claim's full current state.
 - A consumer ignores an event whose `claim.version` is not newer than what it holds.
 - Adding an optional field keeps `schemaVersion` 1. Removing or changing a field needs a new topic version.
