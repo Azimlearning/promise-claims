@@ -47,3 +47,5 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 35 | (from 34) | **AI mistake:** the fixes added migrations numbered below one already applied, so the app would not start on upgrade. Tests could not see it; the live check did | Corrected by AI; rule added to preflight | n/a | commit 5818b82 |
 | 36 | Sabotage findings 7-15 | AI recommended adding tests for nine untested safeguards | Accepted | "accept 7-15, proceed, lets get this project done pls" | inbox 7-15 |
 | 37 | Refute review | A fresh reviewer broke D-28 and part of D-26 after P5; the fixes were incomplete | Fixed under the existing rulings | n/a | inbox 16-18 |
+| 38 | Contracts approval | Asked whether P1 needed a formal review | Approved | "p1 is okay no need formal review i checked and its okay" | contracts/ |
+| 39 | Merge and push | Asked before merging to main and pushing to the public repository | Approved | "okay merg into main and push" | main |

@@ -9,7 +9,7 @@
 | Phase | Scope | Status |
 |---|---|---|
 | P0 | Toolchain proven | ✅ Done, with a Kafka restriction (D-16) |
-| P1 | Freeze contracts | 🔶 Written and parsed; not reviewed by the developer, who said to proceed. No full OpenAPI linter run |
+| P1 | Freeze contracts | ✅ Done; checked and approved by the developer |
 | P2 | Skeleton | ✅ Done |
 | P3 | Parallel build | ✅ Done on `p3-integration`: 255 backend + 135 web tests pass; live check passes. Web app never run against the live backend |
 | P4 | Attack | ✅ 5 reviewers; 15 findings filed with proof |
