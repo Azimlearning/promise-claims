@@ -49,3 +49,7 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 37 | Refute review | A fresh reviewer broke D-28 and part of D-26 after P5; the fixes were incomplete | Fixed under the existing rulings | n/a | inbox 16-18 |
 | 38 | Contracts approval | Asked whether P1 needed a formal review | Approved | "p1 is okay no need formal review i checked and its okay" | contracts/ |
 | 39 | Merge and push | Asked before merging to main and pushing to the public repository | Approved | "okay merg into main and push" | main |
+| 40 | Last verification | AI planned to rerun all tests and a live check | Overridden: merge, push and let CI check | "i dont think need todo any more test, just merge , no need live check" | CI run on 7c807d7 |
+| 41 | CI on the final merge | Web, backend and Compose passed; 254 + 45 backend and 146 web tests | n/a | n/a | STATUS |
+| 42 | "how do i test the system my self via localhost" | **AI mistake found:** the README's local steps never left the services running. Added a start script, not yet run | Awaiting the developer's try | TODO(dev) | scripts/start.ps1 |
+

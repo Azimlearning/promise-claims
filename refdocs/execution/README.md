@@ -6,4 +6,4 @@
 |---|---|---|
 | [2026-11-30-p0-toolchain.md](2026-11-30-p0-toolchain.md) | [plan](../plans/2026-11-30-p0-toolchain.md) | Done |
 | [2026-11-30-p1-p2-contracts-and-skeleton.md](2026-11-30-p1-p2-contracts-and-skeleton.md) | [plan](../plans/2026-11-30-p1-p2-contracts-and-skeleton.md) | Done |
-| [2026-11-30-p3-p4-build-and-attack.md](2026-11-30-p3-p4-build-and-attack.md) | [plan](../plans/2026-11-30-p3-p4-build-and-attack.md) | In progress |
+| [2026-11-30-p3-p4-build-and-attack.md](2026-11-30-p3-p4-build-and-attack.md) | [plan](../plans/2026-11-30-p3-p4-build-and-attack.md) | Done |

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### 2026-12-01: refute fixes, remaining tests, Compose, CI and merge
+- **Changed:** findings 16-18 fixed; tests for findings 7, 8 and 10-15; Docker Compose and CI; README rewritten; `scripts/start.ps1`; merged to `main` and pushed.
+- **Decided:** developer accepted findings 7-15, approved the contracts and the merge, and asked for no further local tests or live check.
+- **Deviations:** P5 and P6 ran from prompts without their own plan and execution documents. The final merged code was verified by CI only.
+- **Verified:** CI run 46538186571 on `7c807d7`: claims-core 254, insights 45, web 146, no failures; Compose smoke check passed.
+- **Known issues / next steps:** see STATUS, Known gaps.
+
 ### 2026-12-01: P5 fixes
 - **Changed:** findings 1 to 6 fixed by three builders (core, Insights, web); contract additions (MISSED, missed count, officer list, sign-in 429); one demo password per user.
 - **Decided:** D-24 to D-29, delegated by the developer to the AI.
