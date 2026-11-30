@@ -21,7 +21,7 @@ const CLAIMANT: Record<ClaimStatus, ClaimantAction[]> = {
   REPORTED: ['WITHDRAW'],
   UNDER_REVIEW: ['WITHDRAW'],
   INFO_REQUESTED: ['ANSWER', 'WITHDRAW'],
-  PENDING_APPROVAL: ['WITHDRAW'],
+  PENDING_APPROVAL: ['WITHDRAW'], // never sent to a claimant (D-28), but the type needs every status
   OFFERED: ['ACCEPT_OFFER', 'DECLINE_OFFER', 'WITHDRAW'],
   ACCEPTED: [],
   SETTLED: [],

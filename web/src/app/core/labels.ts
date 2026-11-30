@@ -5,7 +5,7 @@ export const STATUS_LABELS: Record<ClaimStatus, string> = {
   REPORTED: 'Reported',
   UNDER_REVIEW: 'Under review',
   INFO_REQUESTED: 'Information requested',
-  PENDING_APPROVAL: 'Waiting for a manager',
+  PENDING_APPROVAL: 'Waiting for a manager', // staff only: the server shows claimants UNDER_REVIEW (D-28)
   OFFERED: 'Offer made',
   ACCEPTED: 'Offer accepted',
   SETTLED: 'Paid',

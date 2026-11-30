@@ -73,7 +73,7 @@ describe('claimant claim page', () => {
   });
 
   it('shows the approval step as "Your offer is ready", with no name (D-28)', async () => {
-    timeline = [{ at: '2026-12-04T02:00:00Z', action: 'OFFER_READY', fromStatus: 'PENDING_APPROVAL', toStatus: 'OFFERED', reason: null }];
+    timeline = [{ at: '2026-12-04T02:00:00Z', action: 'OFFER_READY', fromStatus: 'UNDER_REVIEW', toStatus: 'OFFERED', reason: null }];
     await show(claim({ status: 'OFFERED', offer: { amount: '4200.00', currency: 'MYR' } }));
     const shown = text(section(host, 'Timeline'));
     expect(shown).toContain('Your offer is ready');
