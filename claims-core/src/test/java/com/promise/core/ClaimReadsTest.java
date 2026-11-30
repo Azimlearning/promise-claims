@@ -82,12 +82,17 @@ class ClaimReadsTest extends LifecycleHttpBase {
                 "RESERVE_CHANGED", "OFFER_APPROVAL_REQUESTED", "RESERVE_APPROVAL_REQUESTED", "OFFER_APPROVED");
         JsonNode claimant = timeline("aina", id);
         assertThat(actions(claimant)).containsExactly("CLAIM_REPORTED", "ASSIGNMENT_ACCEPTED", "DOCUMENTS_COMPLETE",
-                "ASSESSMENT_RECORDED", "OFFER_APPROVED");
-        assertThat(claimant.toString()).doesNotContain("secret", "RESERVE", "30000", "20000");
+                "ASSESSMENT_RECORDED", "OFFER_READY");
+        assertThat(claimant.toString()).doesNotContain("secret", "RESERVE", "30000", "20000", "APPROVED", "mei");
 
+        // D-28, inbox 3: the claimant learns the offer is ready, not who approved it or why.
         JsonNode last = claimant.get(claimant.size() - 1);
-        assertThat(last.get("fromStatus").asString()).isEqualTo("PENDING_APPROVAL");
+        assertThat(last.has("actorName")).isFalse();
+        assertThat(last.get("reason").isNull()).isTrue();
         assertThat(last.get("toStatus").asString()).isEqualTo("OFFERED");
+        JsonNode staffLast = staff.get(staff.size() - 1);
+        assertThat(staffLast.get("actorName").asString()).as("staff still see the manager").isEqualTo("mei");
+        assertThat(staffLast.get("reason").asString()).isEqualTo("secret approval reason");
         assertThat(claimant.get(0).get("actorName").asString()).isEqualTo("aina");
         assertThat(claimant.get(0).get("fromStatus").isNull()).isTrue();
         assertThat(claimant.get(0).get("at").asString()).startsWith("2026-12-01T02:0");
