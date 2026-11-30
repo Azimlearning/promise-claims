@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### 2026-12-01: P3 build and P4 attack
+- **Changed:** shared kernel; lanes A (lifecycle, promises, approvals), B (assignment), C (Insights reports), D (Angular app), merged on `p3-integration`. Builder and reviewer prompts saved in `refdocs/prompts/`.
+- **Decided:** D-20 to D-23 (Insights behaviour). Lane A and B decisions await rulings.
+- **Deviations:** see the P3 + P4 execution doc.
+- **Verified:** 255 backend and 135 web tests; live check; each lane's sabotage; 4 attack reviews. Details in STATUS.
+- **Known issues / next steps:** six findings to rule on (one high). Docs had drifted behind the code during P3; caught by the panel examiner (question 14).
+
 ### 2026-11-30: P1 + P2 contracts and skeleton
 - **Changed:** contracts; claims-core (sign-in, report, audit, outbox, relay); insights (event view, exposure); local service and smoke scripts; build lock.
 - **Decided:** D-17 (awaiting ruling), D-18, D-19.

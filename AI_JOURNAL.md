@@ -37,3 +37,8 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 25 | Repository | Recommended the name promise-claims and a private repository | Name accepted; private overridden: public | "the email said it needs to be public so just follow what he say bro, it just means no hosting" | D-18 |
 | 26 | P3 lane C | Builder agent built Insights reports (36 tests). AI reran the tests itself and read the code before recommending; proposed four behaviours, one contradicting the PRD | Accepted | "accept all"; reason TODO(dev) | D-20 to D-23 |
 | 27 | P3 lanes A, B, D | Three builder agents stopped mid-work on a usage limit; their commits were kept and they were resumed | n/a | n/a | session |
+| 28 | P3 integration | Merging the lanes found a conflict: lane B's test deleted promises that lane A made append-only | Test fixed, rule kept | TODO(dev) | commit a5bb3da |
+| 29 | P4 attack | Five reviewer agents attacked the merged code; findings need proof and wait for rulings | Awaiting rulings | n/a | rulings/inbox.md |
+| 30 | (from 29) | **AI design flaw found by AI:** the promise ledger erased overdue deadlines, re-opening the restart loophole the product exists to expose | Awaiting ruling | TODO(dev) | inbox 1 |
+| 31 | (from 29) | **AI mistake found by AI:** the outbox relay the AI wrote in P2 can be blocked forever by one refused event | Awaiting ruling | TODO(dev) | inbox 5 |
+| 32 | (from 29) | **Docs drift:** STATUS still said P3 had not started; found by the panel examiner | Corrected by AI | n/a | STATUS |

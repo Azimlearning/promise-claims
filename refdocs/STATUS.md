@@ -2,7 +2,7 @@
 
 > Read this first. Phases come from `refdocs/promise-PRD.md` section 6. Status never rounds up.
 
-**Right now:** a claim can be reported and reaches Insights exposure. Everything else in the contracts is still to build. Next: P3 + P4 (`plans/2026-11-30-p3-p4-build-and-attack.md`).
+**Right now:** every flow in the contracts is built on branch `p3-integration` (not yet in `main`). P4 found 6 problems, filed in `rulings/inbox.md`; one is high severity (an overdue promise can be erased). Next: the developer rules on the findings, then P5 fixes the accepted ones.
 
 ## Phase checklist
 
@@ -11,8 +11,8 @@
 | P0 | Toolchain proven | ✅ Done, with a Kafka restriction (D-16) |
 | P1 | Freeze contracts | 🔶 Written and parsed; not reviewed by the developer, who said to proceed. No full OpenAPI linter run |
 | P2 | Skeleton | ✅ Done |
-| P3 | Parallel build | ⬜ Not started |
-| P4 | Attack | ⬜ Not started |
+| P3 | Parallel build | ✅ Done on `p3-integration`: 255 backend + 135 web tests pass; live check passes. Web app never run against the live backend |
+| P4 | Attack | 🔶 4 of 5 reviewers reported; 6 findings await rulings; sabotage review still running |
 | P5 | Fix and refute | ⬜ Not started |
 | P6 | Prove | ⬜ Not started |
 | P7 | Demo and walkthrough | ⬜ Deferred by the developer |
@@ -31,6 +31,9 @@
 | 2026-11-30 | Live check | `scripts/smoke.ps1`, both apps as processes | Claim reached Insights; claims accepted with Insights stopped; caught up after restart |
 | 2026-11-30 | Sabotage | 17 safeguards removed one at a time in a copy | 17 caught. Two early misses were errors in the sabotage itself, redone by hand |
 | 2026-11-30 | Memory | Live check | About 217 MB per app; 1.6 GB RAM free afterwards |
+| 2026-12-01 | Lane reruns | Each lane's tests rerun by the main session | A 117/117, C 36/36, D 135/135 |
+| 2026-12-01 | Integration | `mvn test` on all merged lanes | First run: 14 errors (lane B test deleted append-only promises); after fix 255/255 |
+| 2026-12-01 | Live check | `scripts/smoke.ps1` on the merged build | Passed; Insights recovered 35 s after a crash (first run failed: test waited less than Kafka's 45 s session timeout) |
 
 ## Toolchain results (P0, 2026-11-30)
 
@@ -51,7 +54,9 @@ Not tested: log expiry, compaction, long runs, broker and two Spring apps togeth
 
 ## Known gaps
 
-- Login has no rate limit. Tests need the local services. No lint command yet. Compose and CI are P6.
+- Open findings 1 to 6 in `rulings/inbox.md`. Tests need the local services. No lint command yet. Compose and CI are P6.
+- Web app not run against the live backend; no browser accessibility audit.
+- Holidays seeded for 2026-2027 only.
 - Open `ASSUMED:` items: PRD section 8, items 1-6.
 - `TODO(dev)` reasons in `AI_JOURNAL.md` and *to be written* reasons in DECISIONS.
 - Demonstration values (limits, default reserves, weights) not chosen.
