@@ -26,6 +26,7 @@ paths:
       responses:
         '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/LoginResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: Too many failed attempts; try again after the Retry-After header (seconds) (D-26), headers: { Retry-After: { schema: { type: integer } } }, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
   /api/policies:
     get:
       tags: [claimant]
