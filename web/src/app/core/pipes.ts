@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { Money } from './api-types';
 import { formatDay, formatInstant } from './clock';
-import { LINE_LABELS, OUTCOME_LABELS, PROMISE_LABELS, STATUS_LABELS, label, words } from './labels';
+import { ACTION_LABELS, LINE_LABELS, OUTCOME_LABELS, PROMISE_LABELS, STATUS_LABELS, label } from './labels';
 import { formatAmount, formatMoney } from './money';
 
 @Pipe({ name: 'instant' })
@@ -28,7 +28,7 @@ export class AmountPipe implements PipeTransform {
 
 @Pipe({ name: 'label' })
 export class LabelPipe implements PipeTransform {
-  transform(code: string, kind: 'status' | 'line' | 'promise' | 'outcome' | 'words'): string {
+  transform(code: string, kind: 'status' | 'line' | 'promise' | 'outcome' | 'action'): string {
     switch (kind) {
       case 'status':
         return label(STATUS_LABELS, code);
@@ -38,8 +38,8 @@ export class LabelPipe implements PipeTransform {
         return label(PROMISE_LABELS, code);
       case 'outcome':
         return label(OUTCOME_LABELS, code);
-      case 'words':
-        return words(code);
+      case 'action':
+        return label(ACTION_LABELS, code);
     }
   }
 }

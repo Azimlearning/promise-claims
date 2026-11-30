@@ -80,6 +80,7 @@ dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .muted { color: var(--muted); font-size: .9rem; }
 .tag { display: inline-block; border: 1px solid currentColor; border-radius: 1rem; padding: 0 .6rem; font-size: .85rem; font-weight: 400; }
 .overdue { color: var(--danger); font-weight: 700; }
+.missed-list { margin-top: 1rem; padding-top: .75rem; border-top: 2px solid var(--line); }
 
 .problem { border: 1px solid var(--danger); border-left-width: 5px; background: var(--danger-surface); border-radius: var(--radius); padding: .75rem 1rem; margin: .75rem 0; }
 .problem p:last-child { margin-bottom: 0; }

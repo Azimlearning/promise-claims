@@ -13,6 +13,13 @@ import { groupPromises } from '../core/promises';
       <section class="card">
         <h2>Waiting on us</h2>
         <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: groups().insurer }" />
+        @if (groups().missed.length) {
+          <div class="missed-list">
+            <h3>Missed deadlines</h3>
+            <p class="muted">These were not done by the date promised. They stay on record.</p>
+            <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: groups().missed }" />
+          </div>
+        }
       </section>
       <section class="card">
         <h2>{{ viewer() === 'CLAIMANT' ? 'Waiting on you' : 'Waiting on the claimant' }}</h2>
@@ -34,7 +41,7 @@ import { groupPromises } from '../core/promises';
             <p>
               Due {{ p.dueAt | instant }}
               @if (p.outcome !== 'OPEN') {
-                <span class="tag">{{ p.outcome | label: 'outcome' }}</span>
+                <span class="tag" [class.overdue]="p.outcome === 'MISSED'">{{ p.outcome | label: 'outcome' }}</span>
               } @else if (p.overdue) {
                 <span class="tag overdue">Overdue</span>
               }

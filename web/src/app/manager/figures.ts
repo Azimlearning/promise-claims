@@ -50,11 +50,12 @@ import { ReportState } from './report-state';
       @if (workload.value(); as report) {
         <div class="scroll" tabindex="0" role="region" aria-label="Workload table">
           <table>
-            <caption>Open work for each officer.</caption>
+            <caption>Open work for each officer. Missed promises counts our deadlines that passed unkept, on open or closed claims.</caption>
             <thead>
               <tr>
                 <th scope="col">Officer id</th><th scope="col" class="number">Open claims</th>
-                <th scope="col" class="number">Overdue promises</th><th scope="col" class="number">Stage restarts</th>
+                <th scope="col" class="number">Overdue promises</th><th scope="col" class="number">Missed promises</th>
+                <th scope="col" class="number">Stage restarts</th>
               </tr>
             </thead>
             <tbody>
@@ -63,10 +64,11 @@ import { ReportState } from './report-state';
                   <th scope="row">{{ row.officerId ?? 'Not assigned' }}</th>
                   <td class="number">{{ row.openClaims }}</td>
                   <td class="number">{{ row.overduePromises }}</td>
+                  <td class="number">{{ row.missedPromises }}</td>
                   <td class="number">{{ row.stageRestarts }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="4">No open work.</td></tr>
+                <tr><td colspan="5">No open work.</td></tr>
               }
             </tbody>
           </table>

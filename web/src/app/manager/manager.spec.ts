@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Approval } from '../core/api-types';
+import { Approval, Officer } from '../core/api-types';
 import { button, claim, section, text, type } from '../testing';
 import { Approvals } from './approvals';
 import { Figures } from './figures';
@@ -72,6 +72,20 @@ describe('figures', () => {
     expect(text(section(host, 'Exposure'))).not.toContain('unavailable');
   });
 
+  it('shows the missed promises for each officer next to the overdue ones (D-24)', async () => {
+    const fixture = await create(Figures);
+    backend.expectOne('/api/insights/workload').flush({
+      asOf: '2026-12-01T02:00:00Z',
+      rows: [{ officerId: 'officer-1', openClaims: 4, overduePromises: 1, missedPromises: 7, stageRestarts: 2 }],
+    });
+    await fixture.whenStable();
+    const workload = section(host, 'Workload');
+    const headings = [...workload.querySelectorAll('thead th')].map((th) => text(th));
+    expect(headings).toContain('Missed promises');
+    const cells = [...workload.querySelectorAll('tbody tr td')].map((td) => text(td));
+    expect(cells[headings.indexOf('Missed promises') - 1]).toBe('7');
+  });
+
   it('asks for promises at risk within the chosen days, and refuses more than 60', async () => {
     const fixture = await create(Figures);
     backend.expectOne('/api/insights/promises-at-risk?withinDays=3');
@@ -133,19 +147,60 @@ describe('approvals', () => {
 });
 
 describe('reassignment', () => {
-  const officer = '00000000-0000-0000-0000-000000000002';
+  const officers: Officer[] = [
+    { officerId: '00000000-0000-0000-0000-000000000002', displayName: 'Omar', lines: ['MOTOR'], authorityLimit: { amount: '20000.00', currency: 'MYR' } },
+    { officerId: '00000000-0000-0000-0000-000000000003', displayName: 'Siti', lines: ['MOTOR', 'PROPERTY'], authorityLimit: { amount: '50000.00', currency: 'MYR' } },
+  ];
 
-  it('still works with a typed officer id when Insights is down', async () => {
+  async function open() {
     const fixture = await create(ManagerClaim, { claimId: 'claim-1' });
     backend.expectOne('/api/claims/claim-1').flush(claim({ version: 4 }));
     await fixture.whenStable();
-    backend.expectOne('/api/insights/workload').error(new ProgressEvent('error'));
+    return fixture;
+  }
+
+  it('picks an officer by name, lines and limit from the officer list, not by typing an id', async () => {
+    const fixture = await open();
+    backend.expectOne('/api/officers').flush(officers);
     await fixture.whenStable();
+    backend.expectNone('/api/insights/workload');
     const part = section(host, 'Reassign');
-    type(part, 'input', officer);
+    expect(part.querySelector('input')).toBeNull();
+    const choices = [...part.querySelectorAll('option')].map((o) => text(o));
+    expect(choices).toContain('Siti: Motor and Property, limit MYR 50,000.00');
+    expect(text(part.querySelector('label[for=officer]'))).toBe('New officer');
+
+    part.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    backend.expectNone('/api/claims/claim-1/reassignment');
+    expect(text(part)).toContain('Choose an officer.');
+
+    type(part, 'select', officers[1].officerId);
     type(part, 'textarea', 'On leave');
     part.querySelector('form')!.dispatchEvent(new Event('submit'));
-    expect(backend.expectOne('/api/claims/claim-1/reassignment').request.body).toEqual({ expectedVersion: 4, officerId: officer, reason: 'On leave' });
+    expect(backend.expectOne('/api/claims/claim-1/reassignment').request.body).toEqual({
+      expectedVersion: 4, officerId: officers[1].officerId, reason: 'On leave',
+    });
+  });
+
+  it('says when the officer list cannot be loaded, and loads it again on request', async () => {
+    const fixture = await open();
+    backend.expectOne('/api/officers').error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    const part = section(host, 'Reassign');
+    expect(text(part)).toContain('cannot be reached');
+    expect(button(part, 'Reassign').disabled).toBe(true);
+    button(part, 'Try again').click();
+    backend.expectOne('/api/officers').flush(officers);
+    await fixture.whenStable();
+    expect(button(part, 'Reassign').disabled).toBe(false);
+  });
+
+  it('says so when the market has no officers', async () => {
+    const fixture = await open();
+    backend.expectOne('/api/officers').flush([]);
+    await fixture.whenStable();
+    expect(text(section(host, 'Reassign'))).toContain('No officers in your market');
   });
 
   it('is not offered on a closed claim', async () => {

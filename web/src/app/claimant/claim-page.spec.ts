@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Claim } from '../core/api-types';
+import { Claim, TimelineEntry } from '../core/api-types';
 import { CLOCK } from '../core/clock';
 import { button, claim, claimPromise, section, summary, text, type } from '../testing';
 import { ClaimPageComponent } from './claim-page';
@@ -11,6 +11,11 @@ describe('claimant claim page', () => {
   let fixture: ComponentFixture<ClaimPageComponent>;
   let host: HTMLElement;
   let backend: HttpTestingController;
+  let timeline: TimelineEntry[];
+
+  beforeEach(() => {
+    timeline = [{ at: '2026-11-30T02:00:00Z', action: 'CLAIM_REPORTED', actorName: 'Aina', fromStatus: null, toStatus: 'REPORTED', reason: null }];
+  });
 
   async function show(shown: Claim) {
     TestBed.configureTestingModule({
@@ -35,7 +40,7 @@ describe('claimant claim page', () => {
   }
 
   function flushTimeline() {
-    backend.match('/api/claims/claim-1/timeline').forEach((r) => r.flush([{ at: '2026-11-30T02:00:00Z', action: 'CLAIM_REPORTED', actorName: 'Aina', fromStatus: null, toStatus: 'REPORTED', reason: null }]));
+    backend.match('/api/claims/claim-1/timeline').forEach((r) => r.flush(timeline));
   }
 
   it('shows what each side owes, when, and under which rule', async () => {
@@ -65,6 +70,14 @@ describe('claimant claim page', () => {
     expect(clocks).toContain('2 days');
     expect(clocks).toContain('Restarted once');
     expect(clocks).toContain('Your documents arrived');
+  });
+
+  it('shows the approval step as "Your offer is ready", with no name (D-28)', async () => {
+    timeline = [{ at: '2026-12-04T02:00:00Z', action: 'OFFER_READY', fromStatus: 'PENDING_APPROVAL', toStatus: 'OFFERED', reason: null }];
+    await show(claim({ status: 'OFFERED', offer: { amount: '4200.00', currency: 'MYR' } }));
+    const shown = text(section(host, 'Timeline'));
+    expect(shown).toContain('Your offer is ready');
+    expect(shown).not.toContain('Offer ready');
   });
 
   it('offers nothing to do on a closed claim', async () => {

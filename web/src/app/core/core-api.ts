@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   AmountWithReason, Approval, ApprovalDecision, Claim, ClaimPage, ClaimStatus, InfoAnswers, InfoRequestCommand, LoginRequest,
-  LoginResponse, OfferDecision, Policy, QueueItem, Reassignment, ReportClaim, TimelineEntry, VersionOnly, WithReason,
+  LoginResponse, OfferDecision, Officer, Policy, QueueItem, Reassignment, ReportClaim, TimelineEntry, VersionOnly, WithReason,
 } from './api-types';
 
 /** One method per operation in contracts/openapi-core.yaml. */
@@ -98,6 +98,10 @@ export class CoreApi {
 
   reassignClaim(claimId: string, body: Reassignment): Observable<Claim> {
     return this.command(claimId, 'reassignment', body);
+  }
+
+  listOfficers(): Observable<Officer[]> {
+    return this.http.get<Officer[]>('/api/officers');
   }
 
   listApprovals(): Observable<Approval[]> {
