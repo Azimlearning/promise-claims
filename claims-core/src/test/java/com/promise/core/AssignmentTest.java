@@ -51,7 +51,8 @@ class AssignmentTest extends AssignmentTestBase {
     @BeforeEach
     void clearTheBoard() {
         jdbc.sql("delete from assignment_suggestion").update();
-        jdbc.sql("delete from promise").update();
+        // Promises are history and may only be closed (V10), so earlier tests' promises are cancelled, not deleted.
+        jdbc.sql("update promise set outcome = 'CANCELLED', closed_at = now() where outcome = 'OPEN'").update();
         jdbc.sql("update claim set status = 'WITHDRAWN', officer_id = null").update();
         nobodyHasAProfile();
         profile(omar, "10000.00", "MOTOR", "PROPERTY");
