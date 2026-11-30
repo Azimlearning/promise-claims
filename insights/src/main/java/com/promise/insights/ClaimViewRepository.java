@@ -45,13 +45,17 @@ public class ClaimViewRepository {
         return newer;
     }
 
+    /** Keeps open and missed promises. Kept and cancelled ones are not needed by any report. */
     private void replacePromises(ClaimEvent.State c) {
         jdbc.sql("delete from promise_view where claim_id = :claim").param("claim", c.claimId()).update();
         for (ClaimEvent.PromiseItem p : c.promises()) {
-            if (p.closedAt() == null) {
-                jdbc.sql("insert into promise_view (promise_id, claim_id, type, owed_by, due_at) values (:id, :claim, :type, :owedBy, :due)")
+            if (p.open() || p.missed()) {
+                jdbc.sql("""
+                                insert into promise_view (promise_id, claim_id, type, owed_by, due_at, missed)
+                                values (:id, :claim, :type, :owedBy, :due, :missed)
+                                """)
                         .param("id", p.promiseId()).param("claim", c.claimId()).param("type", p.type())
-                        .param("owedBy", p.owedBy()).param("due", utc(p.dueAt())).update();
+                        .param("owedBy", p.owedBy()).param("due", utc(p.dueAt())).param("missed", p.missed()).update();
             }
         }
     }

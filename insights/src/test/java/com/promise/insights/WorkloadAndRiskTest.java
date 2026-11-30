@@ -23,7 +23,7 @@ class WorkloadAndRiskTest extends InsightsTestBase {
     void theFirstContractExampleIsUnassignedWorkWithNoPromises() throws Exception {
         send(example("claim-event.json"));
         awaitHandled();
-        assertThat(workload("MY")).containsExactly("null open=1 overdue=0 restarts=0");
+        assertThat(workload("MY")).containsExactly("null open=1 overdue=0 missed=0 restarts=0");
         assertThat(report("promises-at-risk?withinDays=60", "MY").get("rows")).isEmpty();
     }
 
@@ -34,15 +34,15 @@ class WorkloadAndRiskTest extends InsightsTestBase {
         Instant due = Instant.parse("2026-12-10T15:59:59Z");
 
         clock.now = due.minusSeconds(1);
-        assertThat(workload("MY")).containsExactly(OMAR + " open=1 overdue=0 restarts=1");
+        assertThat(workload("MY")).containsExactly(OMAR + " open=1 overdue=0 missed=0 restarts=1");
         assertThat(report("promises-at-risk?withinDays=0", "MY").get("rows")).as("not due yet").isEmpty();
 
         clock.now = due;
-        assertThat(workload("MY")).containsExactly(OMAR + " open=1 overdue=0 restarts=1");
+        assertThat(workload("MY")).containsExactly(OMAR + " open=1 overdue=0 missed=0 restarts=1");
         assertThat(risk("promises-at-risk?withinDays=0", "MY")).containsExactly("PAY due");
 
         clock.now = due.plusSeconds(1);
-        assertThat(workload("MY")).containsExactly(OMAR + " open=1 overdue=1 restarts=1");
+        assertThat(workload("MY")).containsExactly(OMAR + " open=1 overdue=1 missed=0 restarts=1");
         JsonNode row = report("promises-at-risk?withinDays=0", "MY").at("/rows/0");
         assertThat(row.get("claimId").asString()).isEqualTo("0d3f2f53-52f4-4f3b-8f0b-2f7f0c1c9a01");
         assertThat(row.get("claimNumber").asString()).isEqualTo("CLM-MY-000001");
@@ -78,10 +78,46 @@ class WorkloadAndRiskTest extends InsightsTestBase {
         }
         awaitHandled();
         assertThat(workload("MY")).containsExactly(
-                OMAR + " open=2 overdue=3 restarts=3",
-                NURUL + " open=1 overdue=0 restarts=0",
-                "null open=1 overdue=1 restarts=0");
-        assertThat(workload("SG")).containsExactly(OMAR + " open=1 overdue=1 restarts=9");
+                OMAR + " open=2 overdue=3 missed=0 restarts=3",
+                NURUL + " open=1 overdue=0 missed=0 restarts=0",
+                "null open=1 overdue=1 missed=0 restarts=0");
+        assertThat(workload("SG")).containsExactly(OMAR + " open=1 overdue=1 missed=0 restarts=9");
+    }
+
+    /**
+     * A missed promise is closed, so it is never overdue or at risk. It still counts against the officer of its claim,
+     * even after the claim is closed, so an officer whose claims are all closed keeps a row while anything was missed.
+     */
+    @Test
+    void missedInsurerPromisesCountOnOpenAndClosedClaimsButAreNeverOverdueOrAtRisk() throws Exception {
+        UUID aina = new UUID(0, 4);
+        Instant past = NOW.minus(DAY);
+        ObjectNode open = work(OMAR, "UNDER_REVIEW", "MY", 1);
+        miss(promise(open, "ASSESS", "INSURER", past));
+        miss(promise(open, "PROVIDE_INFO", "CLAIMANT", past));
+        cancel(promise(open, "STATUS_UPDATE", "INSURER", NOW.plus(DAY)));
+        close(promise(open, "ACKNOWLEDGE", "INSURER", past));
+        promise(open, "DECIDE", "INSURER", past);
+        ObjectNode settled = work(OMAR, "SETTLED", "MY", 4);
+        miss(promise(settled, "PAY", "INSURER", past));
+        ObjectNode withdrawn = work(NURUL, "WITHDRAWN", "MY", 2);
+        miss(promise(withdrawn, "DECIDE", "INSURER", past));
+        miss(promise(withdrawn, "STATUS_UPDATE", "INSURER", past));
+        ObjectNode keptOnly = work(aina, "REJECTED", "MY", 0);
+        close(promise(keptOnly, "DECIDE", "INSURER", past));
+        ObjectNode claimantOnly = work(aina, "SETTLED", "MY", 0);
+        miss(promise(claimantOnly, "PROVIDE_INFO", "CLAIMANT", past));
+        ObjectNode abroad = work(OMAR, "SETTLED", "SG", 0);
+        miss(promise(abroad, "PAY", "INSURER", past));
+        for (ObjectNode e : List.of(open, settled, withdrawn, keptOnly, claimantOnly, abroad)) {
+            send(e);
+        }
+        awaitHandled();
+        assertThat(workload("MY")).containsExactly(
+                OMAR + " open=1 overdue=1 missed=2 restarts=1",
+                NURUL + " open=0 overdue=0 missed=2 restarts=0");
+        assertThat(workload("SG")).containsExactly(OMAR + " open=0 overdue=0 missed=1 restarts=0");
+        assertThat(risk("promises-at-risk?withinDays=60", "MY")).containsExactly("DECIDE overdue");
     }
 
     @Test
@@ -138,7 +174,8 @@ class WorkloadAndRiskTest extends InsightsTestBase {
     private List<String> workload(String market) throws Exception {
         return StreamSupport.stream(report("workload", market).get("rows").spliterator(), false)
                 .map(r -> (r.get("officerId").isNull() ? "null" : r.get("officerId").asString()) + " open=" + r.get("openClaims").asInt()
-                        + " overdue=" + r.get("overduePromises").asInt() + " restarts=" + r.get("stageRestarts").asInt()).toList();
+                        + " overdue=" + r.get("overduePromises").asInt() + " missed=" + r.get("missedPromises").asInt()
+                        + " restarts=" + r.get("stageRestarts").asInt()).toList();
     }
 
     private List<String> risk(String path, String market) throws Exception {

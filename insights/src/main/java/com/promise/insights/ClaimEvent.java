@@ -14,8 +14,17 @@ public record ClaimEvent(int schemaVersion, Instant occurredAt, String correlati
                         List<PromiseItem> promises) {
     }
 
-    /** Open while closedAt is null. */
-    public record PromiseItem(UUID promiseId, String type, String owedBy, Instant dueAt, Instant closedAt) {
+    /** Open while closedAt is null and the outcome is not MISSED. */
+    public record PromiseItem(UUID promiseId, String type, String owedBy, Instant dueAt, Instant closedAt, String outcome) {
+
+        /** Still unkept when it fell away after its due time (D-24). */
+        boolean missed() {
+            return "MISSED".equals(outcome);
+        }
+
+        boolean open() {
+            return closedAt == null && !missed();
+        }
     }
 
     /** Throws if the message cannot be trusted, so that it goes to the dead-letter topic. */
