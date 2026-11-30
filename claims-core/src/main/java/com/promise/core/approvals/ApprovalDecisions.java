@@ -11,6 +11,7 @@ import com.promise.core.claims.ClaimStatus;
 import com.promise.core.web.ApiExceptions.Conflict;
 import com.promise.core.web.ApiExceptions.NotFound;
 import com.promise.core.web.ApiExceptions.RuleViolation;
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +34,8 @@ class ApprovalDecisions {
     public Claim decide(UUID approvalId, CurrentUser manager, int version, boolean approved, String reason) {
         Approval approval = approvals.find(approvalId, manager.market()).orElseThrow(NotFound::new);
         String action = (approval.subject() == Subject.RESERVE ? "RESERVE_" : "OFFER_") + (approved ? "APPROVED" : "REFUSED");
-        Claim after = commands.execute(approval.claimId(), manager, version, action, reason, c -> {
+        Instant at = commands.now();
+        Claim after = commands.execute(approval.claimId(), manager, version, action, reason, at, c -> {
             checkMayDecide(approval, manager);
             if (!approved) {
                 ClaimChecks.reasonGiven(reason);
@@ -41,11 +43,11 @@ class ApprovalDecisions {
             return approval.subject() == Subject.RESERVE ? reserve(c, approval, approved) : offer(c, approved);
         });
         Outcome outcome = approved ? Outcome.APPROVED : Outcome.REFUSED;
-        if (!approvals.decide(approvalId, outcome, manager.id(), reason, commands.now())) {
+        if (!approvals.decide(approvalId, outcome, manager.id(), reason, at)) {
             throw new Conflict("This was decided already. Reload the approvals.");
         }
         if (approved && approval.subject() == Subject.RESERVE) {
-            history.addReserve(approval.claimId(), approval.amount(), approval.reason(), manager.id(), commands.now());
+            history.addReserve(approval.claimId(), approval.amount(), approval.reason(), manager.id(), at);
         }
         return after;
     }

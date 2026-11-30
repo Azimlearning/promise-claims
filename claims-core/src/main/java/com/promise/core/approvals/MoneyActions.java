@@ -9,6 +9,7 @@ import com.promise.core.claims.ClaimCommands;
 import com.promise.core.claims.ClaimStatus;
 import com.promise.core.web.ApiExceptions.RuleViolation;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +34,8 @@ class MoneyActions {
     public Claim changeReserve(UUID claimId, CurrentUser user, int version, BigDecimal amount, String reason) {
         boolean needsApproval = amount.compareTo(approvals.limitOf(user.id())) > 0;
         String action = needsApproval ? "RESERVE_APPROVAL_REQUESTED" : "RESERVE_CHANGED";
-        Claim after = commands.execute(claimId, user, version, action, reason, c -> {
+        Instant at = commands.now();
+        Claim after = commands.execute(claimId, user, version, action, reason, at, c -> {
             ClaimChecks.assignedTo(c, user);
             ClaimChecks.inState(c, ClaimStatus.UNDER_REVIEW, ClaimStatus.INFO_REQUESTED, ClaimStatus.PENDING_APPROVAL, ClaimStatus.OFFERED);
             if (approvals.hasPending(c.id(), Subject.RESERVE)) {
@@ -44,9 +46,9 @@ class MoneyActions {
             return needsApproval ? c : c.withReserve(amount);
         });
         if (needsApproval) {
-            approvals.request(claimId, Subject.RESERVE, amount, reason, user.id(), commands.now());
+            approvals.request(claimId, Subject.RESERVE, amount, reason, user.id(), at);
         } else {
-            history.addReserve(claimId, amount, reason, user.id(), commands.now());
+            history.addReserve(claimId, amount, reason, user.id(), at);
         }
         return after;
     }
@@ -55,15 +57,16 @@ class MoneyActions {
     public Claim makeOffer(UUID claimId, CurrentUser user, int version, BigDecimal amount, String reason) {
         boolean needsApproval = amount.compareTo(approvals.limitOf(user.id())) > 0;
         String action = needsApproval ? "OFFER_APPROVAL_REQUESTED" : "OFFER_MADE";
-        Claim after = commands.execute(claimId, user, version, action, reason, c -> {
+        Instant at = commands.now();
+        Claim after = commands.execute(claimId, user, version, action, reason, at, c -> {
             ClaimChecks.assignedTo(c, user);
             ClaimChecks.inState(c, ClaimStatus.UNDER_REVIEW);
             checkOffer(c, amount);
             return c.withOffer(amount).withStatus(needsApproval ? ClaimStatus.PENDING_APPROVAL : ClaimStatus.OFFERED);
         });
-        history.addOffer(claimId, amount, reason, user.id(), commands.now());
+        history.addOffer(claimId, amount, reason, user.id(), at);
         if (needsApproval) {
-            approvals.request(claimId, Subject.SETTLEMENT, amount, reason, user.id(), commands.now());
+            approvals.request(claimId, Subject.SETTLEMENT, amount, reason, user.id(), at);
         }
         return after;
     }

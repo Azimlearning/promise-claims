@@ -29,13 +29,25 @@ public class ClaimCommands {
         this.clock = clock;
     }
 
-    /** Use the returned time inside the change too, so one command has one timestamp. */
+    /**
+     * One command has one timestamp: a command reads this once, at its start, and passes the same value to every
+     * write it makes (claim, promises, audit row, event and its own tables). Events rely on it to find the promises
+     * the command closed. Microseconds, because that is what PostgreSQL stores.
+     */
     public Instant now() {
         return clock.instant().truncatedTo(ChronoUnit.MICROS);
     }
 
+    /** For a command that writes nothing besides the claim change. */
     @Transactional
     public Claim execute(UUID claimId, CurrentUser user, int expectedVersion, String action, String reason,
+                         UnaryOperator<Claim> change) {
+        return execute(claimId, user, expectedVersion, action, reason, now(), change);
+    }
+
+    /** at is the command's one timestamp, read by the caller with now() so its own writes can use it too. */
+    @Transactional
+    public Claim execute(UUID claimId, CurrentUser user, int expectedVersion, String action, String reason, Instant at,
                          UnaryOperator<Claim> change) {
         Claim before = claims.findVisible(claimId, user).orElseThrow(NotFound::new);
         if (before.version() != expectedVersion) {
@@ -49,7 +61,7 @@ public class ClaimCommands {
         if (!claims.updateIfVersion(after, expectedVersion)) {
             throw new Conflict("This claim changed since you opened it. Reload it and try again.");
         }
-        return finish(action, before, after, user.id(), reason, now());
+        return finish(action, before, after, user.id(), reason, at);
     }
 
     Claim finish(String action, Claim before, Claim after, UUID actorId, String reason, Instant at) {

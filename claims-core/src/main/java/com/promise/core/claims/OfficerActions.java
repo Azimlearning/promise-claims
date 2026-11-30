@@ -11,6 +11,7 @@ import static com.promise.core.claims.ClaimStatus.UNDER_REVIEW;
 import com.promise.core.auth.CurrentUser;
 import com.promise.core.web.ApiExceptions.RuleViolation;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -34,12 +35,13 @@ class OfficerActions {
 
     @Transactional
     public Claim requestInfo(UUID claimId, CurrentUser user, int version, String reason, List<InfoItems.Asked> asked) {
-        Claim after = commands.execute(claimId, user, version, "INFO_REQUESTED", reason, c -> {
+        Instant at = commands.now();
+        Claim after = commands.execute(claimId, user, version, "INFO_REQUESTED", reason, at, c -> {
             ClaimChecks.assignedTo(c, user);
             ClaimChecks.inState(c, UNDER_REVIEW);
             return c.withStatus(INFO_REQUESTED);
         });
-        items.ask(claimId, user.id(), asked, commands.now());
+        items.ask(claimId, user.id(), asked, at);
         return after;
     }
 
@@ -57,7 +59,8 @@ class OfficerActions {
 
     @Transactional
     public Claim assess(UUID claimId, CurrentUser user, int version, BigDecimal amount, String reason) {
-        Claim after = commands.execute(claimId, user, version, "ASSESSMENT_RECORDED", reason, c -> {
+        Instant at = commands.now();
+        Claim after = commands.execute(claimId, user, version, "ASSESSMENT_RECORDED", reason, at, c -> {
             ClaimChecks.assignedTo(c, user);
             ClaimChecks.inState(c, UNDER_REVIEW);
             if (!documentsAreComplete(c)) {
@@ -65,7 +68,7 @@ class OfficerActions {
             }
             return c;
         });
-        assessments.add(after, amount, reason, user.id(), commands.now());
+        assessments.add(after, amount, reason, user.id(), at);
         return after;
     }
 

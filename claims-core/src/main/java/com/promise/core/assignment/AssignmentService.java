@@ -47,19 +47,20 @@ public class AssignmentService {
     public void suggestFirst(UUID claimId) {
         Optional<ClaimToAssign> claim = repository.lockClaim(claimId).filter(ClaimToAssign::isWaitingForAnOfficer);
         if (claim.isPresent() && !repository.everSuggested(claimId)) {
-            suggest(claim.get());
+            suggest(claim.get(), commands.now());
         }
     }
 
     public Claim accept(UUID claimId, CurrentUser officer, int expectedVersion) {
-        return commands.execute(claimId, officer, expectedVersion, ACCEPTED, null, claim -> {
+        Instant at = commands.now();
+        return commands.execute(claimId, officer, expectedVersion, ACCEPTED, null, at, claim -> {
             ClaimToAssign current = lock(claimId, expectedVersion);
             requireWaiting(current);
-            Optional<Suggestion> live = repository.live(claimId, commands.now());
+            Optional<Suggestion> live = repository.live(claimId, at);
             if (live.isPresent() && !live.get().officerId().equals(officer.id())) {
                 throw new RuleViolation("NOT_SUGGESTED_TO_YOU", "This claim is suggested to another officer");
             }
-            requireQualified(current, officer.id());
+            requireQualified(current, officer.id(), at);
             return claim.withOfficer(officer.id()).withStatus(ClaimStatus.UNDER_REVIEW);
         });
     }
@@ -81,12 +82,13 @@ public class AssignmentService {
         if (!repository.end(mine, Outcome.DECLINED, officer.id(), reason, now)) {
             throw notSuggestedToYou();
         }
-        suggest(current);
+        suggest(current, now);
         return claims.findVisible(claimId, officer).orElseThrow(NotFound::new);
     }
 
     public Claim reassign(UUID claimId, CurrentUser manager, int expectedVersion, UUID officerId, String reason) {
-        return commands.execute(claimId, manager, expectedVersion, REASSIGNED, reason, claim -> {
+        Instant at = commands.now();
+        return commands.execute(claimId, manager, expectedVersion, REASSIGNED, reason, at, claim -> {
             ClaimToAssign current = lock(claimId, expectedVersion);
             if (claim.status().isClosed()) {
                 throw new RuleViolation("CLAIM_CLOSED", "A closed claim cannot be reassigned");
@@ -94,14 +96,13 @@ public class AssignmentService {
             if (officerId.equals(claim.officerId())) {
                 throw new RuleViolation("ALREADY_ASSIGNED", "This officer already handles the claim");
             }
-            requireQualified(current, officerId);
+            requireQualified(current, officerId, at);
             Claim moved = claim.withOfficer(officerId);
             return claim.status() == ClaimStatus.REPORTED ? moved.withStatus(ClaimStatus.UNDER_REVIEW) : moved;
         });
     }
 
-    private void suggest(ClaimToAssign claim) {
-        Instant now = commands.now();
+    private void suggest(ClaimToAssign claim, Instant now) {
         Set<UUID> declined = repository.declinedBy(claim.id());
         List<OfficerWork> officers = repository.officersIn(claim.market(), now).stream()
                 .filter(o -> !declined.contains(o.id())).toList();
@@ -123,9 +124,9 @@ public class AssignmentService {
         }
     }
 
-    private void requireQualified(ClaimToAssign claim, UUID officerId) {
+    private void requireQualified(ClaimToAssign claim, UUID officerId, Instant now) {
         // The same answer for someone in another market and someone who does not exist.
-        OfficerWork officer = repository.officer(officerId, commands.now()).filter(o -> o.market().equals(claim.market()))
+        OfficerWork officer = repository.officer(officerId, now).filter(o -> o.market().equals(claim.market()))
                 .orElseThrow(() -> new RuleViolation("NOT_QUALIFIED", "Not an officer who can take claims in this market"));
         AssignmentScoring.whyNotQualified(claim, officer).ifPresent(why -> {
             throw new RuleViolation("NOT_QUALIFIED", why);
