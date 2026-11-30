@@ -1,0 +1,76 @@
+# Architectural Decisions: Promise
+
+> Format: **Decision** → **Why** → **Trade-offs / rejected**. The one-line list is in `refdocs/promise-PRD.md` section 7, with the same ids.
+> **Drafted by AI from the design session.** "Developer's words" are quoted exactly. *To be written* means the developer has not given a reason, and nobody may invent one.
+
+---
+
+### D-01: Java / Spring Boot
+**Decision:** Java 25, Spring Boot 4.2. **Why:** the broker needs a JVM anyway, and Spring Kafka includes retries and dead-letter handling. **Rejected:** C#/.NET, which would need two toolchains here.
+**Developer's words:** "i could do java but also i want whats best for the system"
+
+### D-02: Two services
+**Decision:** claims-core and insights. **Why:** claims need strict consistency, reporting does not, and a reporting failure must not stop intake. **Trade-off:** one more app to run, and figures can lag. **Rejected:** a monolith (harder to justify Kafka inside one app); four microservices (more setup and failure cases than the time allows).
+**Developer's words:** "debating between 1 and 3 but microservises and more best practices yes? i want the best practice one"; chose two services after the research.
+
+### D-03: Promise Ledger is the headline
+**Decision:** model deadlines as records shown to claimants, officers and managers. **Why:** poor explanations and chasing for updates are recurring complaints in the cited studies, and regulators define deadlines with different start events. **Trade-off:** more domain logic. **Not claimed:** that deadline tracking is new; a public project already advertises SLA breach monitoring.
+**Developer's words:** *to be written*
+
+### D-04: Lifecycle includes approval and acceptance
+**Decision:** PENDING_APPROVAL, OFFERED and ACCEPTED are explicit. **Why:** the payment deadline starts at acceptance. **Corrects:** the AI's first model, which had no claimant acceptance.
+**Developer's words:** *to be written*
+
+### D-05: Two clocks
+**Decision:** the stage clock restarts when requested documents arrive; the total clock never stops. **Why:** it follows our reading of the BNM wording while exposing repeated requests. **Rejected:** pause and resume; a clock that never stops; manager approval for each further restart.
+**Developer's words:** "i think 1 but compare with what top campanies does"; confirmed after the comparison.
+
+### D-06: Dated rules, version fixed at opening
+**Decision:** a promise keeps the rule version it opened with. **Why:** a rule change must not turn a kept promise into a broken one. **Trade-off:** old versions must be kept.
+**Developer's words:** *to be written* (accepted as part of design part 2)
+
+### D-07: Full-state events on one topic
+**Decision:** `claims.events.v1`, key = claimId; apply only newer versions; totals calculated from rows. **Why:** duplicates are harmless and a later event repairs a missed one. **Trade-off:** larger messages and a shared, versioned format. **Overrides:** the AI's first proposal of a handled-event table. **Rejected:** change-only events; ID-only events.
+**Developer's words:** *to be written*
+
+### D-08: Transactional outbox
+**Decision:** claim, audit and outbox rows commit together. **Why:** writing to the database and Kafka separately can lose events. **Trade-off:** delivery is at least once, so consumers must tolerate repeats.
+**Developer's words:** *to be written*
+
+### D-09: Weighted assignment, no ML
+**Decision:** rule filter, then weighted workload, with reasons; the officer accepts. **Why:** there is no outcome data to learn from. Outcomes are logged for later. **Rejected:** ML, fewest open claims, round robin, manager approval of every suggestion.
+**Developer's words:** "auto assign with reasoning and approval is kinda okay like 1 + 2"; "interms of data or machine learning which one is the best? i assume 1"
+
+### D-10: Authority limit plus a different manager
+**Decision:** applies to settlements and reserves. **Why:** a documented vendor workflow does the same for both. **Rejected:** any officer; manager always.
+**Developer's words:** "1 is okay or maybe 3 depending how the system works in real world"
+
+### D-11: Reserve and exposure
+**Decision:** default reserve at report, officer adjusts with a reason; exposure becomes the accepted amount at acceptance. **Rejected:** using the claimed amount; switching when the offer is made.
+**Developer's words:** *to be written*
+
+### D-12: PostgreSQL
+**Decision:** PostgreSQL 17, one schema and one database user per service. **Why:** concurrency claims must be tested on the real engine. **Rejected:** H2; both by profile.
+**Developer's words:** *to be written*
+
+### D-13: Multi-agent process
+**Decision:** parallel builders first, then attack-heavy review. **Trade-off:** more code to read, so anything unexplainable is removed.
+**Developer's words:** "many agents and skills i prefer cause that would show my ai usage skill"; "phases starting with max parrallel builders and change to , attack-heavy at the end"
+
+### D-14: Name
+**Decision:** Promise.
+**Developer's words:** "just do Promise , i think can justify why"
+
+### D-15: Production grade, demo deferred
+**Decision:** the PRD section 2.1 bar is binding; demo work waits.
+**Developer's words:** "yes a want prodcution grade and best practices"; "work on demo part after the system or app it self is finish, i have other plans"
+
+### D-16: Guarded local Kafka
+**Decision:** `delete.topic.enable=false`, no time or size retention, no compaction of our topic. Reset by using a new data folder; rebuild Insights by re-sending claim state. **Why:** a default broker stopped with `AccessDeniedException` on topic deletion and could not restart (STATUS, P0). **Trade-off:** the log only grows, which suits local use only. Production Kafka would run on Linux with normal retention.
+**Developer's words:** "i agree with the all 4" (ruling on the questions AI asked after testing; reason *to be written*)
+
+---
+
+## Working assumptions (`ASSUMED:`)
+
+See PRD section 8, items 1-6. Confirm or remove each one before building on it.

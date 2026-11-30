@@ -1,0 +1,39 @@
+# Confidential assessment material: never commit
+*.docx
+*.doc
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.iml
+*.swp
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Java / Maven
+target/
+hs_err_pid*
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Local scratch and machine-specific agent config
+tmp/
+scratch/
+*.log
+.claude/settings.local.json
+.claude/worktrees/

@@ -1,0 +1,31 @@
+# AI Working Journal
+
+A running log of what was asked, what AI produced, and what was accepted, challenged or overridden.
+
+- Facts are drafted by AI from the session. **The developer's reason is written only by the developer**, or quoted exactly from what they typed.
+- `TODO(dev)` means no reason has been given yet.
+- AI mistakes stay in the log.
+
+## 2026-11-30: design session (before any application code)
+
+| # | Asked | AI produced | Ruling | Developer's reason | Evidence |
+|---|---|---|---|---|---|
+| 1 | Start the project and brainstorm how to use AI | Read the brief, emails and poster; recommended one builder and one attacker | Overridden: many agents | "many agents and skills i prefer cause that would show my ai usage skill" | D-13 |
+| 2 | (machine check) | **AI mistake:** said there was no .NET or Java. A second check found runtimes without SDKs | Corrected by AI | n/a | session |
+| 3 | Documentation size | Recommended about 6 files | Overridden: full set | TODO(dev) | this repo |
+| 4 | Agent team | Recommended debate, build, attack | Overridden: parallel builders first, attack-heavy at the end | "phases starting with max parrallel builders and change to , attack-heavy at the end" | D-13 |
+| 5 | Scope | Assumed demo scale | Overridden: full function | "note just demo scall asume full function" | PRD 1, 2.1 |
+| 6 | Service split | Recommended a monolith | Challenged; AI changed its recommendation to two services after research | "debating between 1 and 3 but microservises and more best practices yes? i want the best practice one" | D-02 |
+| 7 | "do reseacrh om similar cases and see what answer or implimentation is uniqe, solve a real problem and is the best" | Compared regulators, vendors and public repos; proposed the Promise Ledger | Accepted | TODO(dev) | D-03 |
+| 8 | (from 7) | **AI mistake found:** its first lifecycle had no claimant acceptance, though payment is timed from it | Design corrected | TODO(dev) | D-04 |
+| 9 | (from 7) | **Misleading search summary:** implied a claims deadline fell from 14 to 5 days; the article appears to be about complaints | Left out | n/a | sources doc |
+| 10 | Assignment | Offered three separate options | Challenged: combine suggestion with human acceptance | "auto assign with reasoning and approval is kinda okay like 1 + 2" | D-09 |
+| 11 | Clock rule | Recommended a restarting clock | Challenged: compare with other companies; became two clocks | "i think 1 but compare with what top campanies does" | D-05 |
+| 12 | Scoring | Recommended weighted workload | Challenged: is ML better? Kept weighted scoring after research | "interms of data or machine learning which one is the best? i assume 1" | D-09 |
+| 13 | Events | **AI overrode its own earlier design:** version checks replaced a handled-event table | Accepted | TODO(dev) | D-07 |
+| 14 | Demo | Proposed a demo plan and a movable clock | Deferred until the app is finished | "i have other plans" | D-15 |
+| 15 | Name | Offered three names | Overridden: Promise | "just do Promise , i think can justify why" | D-14 |
+| 16 | Quality bar | (developer instruction during planning) | Set by the developer | "yes a want prodcution grade and best practices" | D-15 |
+| 17 | Install tools and test Kafka | Found that deleting a topic stops Kafka for good on Windows; proposed a guarded configuration | Accepted | "i agree with the all 4"; reason TODO(dev) | D-16, STATUS |
+| 18 | (from 17) | **AI mistakes:** its installer could treat a partial download as complete (fixed), and a slow mirror was used at first | Corrected by AI | n/a | session |
+| 19 | (from 17) | **AI mistake:** recorded 7 GB free before measuring; it was 4.4 GB. Kafka index files were the cause; the config was reduced | Corrected by AI | n/a | STATUS |
