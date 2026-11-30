@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { CLOCK, formatInstant } from '../core/clock';
 import { Session } from '../core/session';
 import { login, text, type } from '../testing';
 import { SignIn } from './sign-in';
@@ -13,7 +14,12 @@ describe('SignIn', () => {
   let navigateByUrl: ReturnType<typeof vi.spyOn>;
 
   async function signIn(returnUrl?: string) {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: CLOCK, useValue: () => new Date('2026-12-01T02:00:00Z') },
+      ],
+    });
     backend = TestBed.inject(HttpTestingController);
     navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(SignIn);
@@ -50,5 +56,34 @@ describe('SignIn', () => {
     await fixture.whenStable();
     expect(text(host.querySelector('[role=alert]'))).toContain('Wrong username or password');
     expect(TestBed.inject(Session).user()).toBeNull();
+  });
+
+  it('after too many failed attempts says from when to try again, in seconds (429, Retry-After)', async () => {
+    (await signIn()).flush(
+      { title: 'Too many sign-in attempts', status: 429, detail: 'Wait before trying again' },
+      { status: 429, statusText: 'x', headers: { 'Retry-After': '120' } },
+    );
+    await fixture.whenStable();
+    expect(text(host.querySelector('[role=alert]'))).toContain('Wait before trying again');
+    expect(text(host)).toContain(`Try again after ${formatInstant('2026-12-01T02:02:00Z')}`);
+    expect(TestBed.inject(Session).user()).toBeNull();
+  });
+
+  it('also reads Retry-After as a date', async () => {
+    (await signIn()).flush(
+      { title: 'Too many sign-in attempts', status: 429 },
+      { status: 429, statusText: 'x', headers: { 'Retry-After': 'Tue, 01 Dec 2026 02:05:00 GMT' } },
+    );
+    await fixture.whenStable();
+    expect(text(host)).toContain(`Try again after ${formatInstant('2026-12-01T02:05:00Z')}`);
+  });
+
+  it('forgets the wait once a later attempt gets a different answer', async () => {
+    (await signIn()).flush({ title: 'Too many', status: 429 }, { status: 429, statusText: 'x', headers: { 'Retry-After': '60' } });
+    await fixture.whenStable();
+    host.querySelector('form')!.dispatchEvent(new Event('submit'));
+    backend.expectOne('/api/auth/login').flush({ title: 'Unauthorized', status: 401 }, { status: 401, statusText: 'x' });
+    await fixture.whenStable();
+    expect(text(host)).not.toContain('Try again after');
   });
 });

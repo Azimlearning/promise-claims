@@ -1,16 +1,20 @@
-import { Component, ElementRef, inject, input } from '@angular/core';
+import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { tap } from 'rxjs';
+import { CLOCK } from '../core/clock';
 import { Command } from '../core/command';
 import { CoreApi } from '../core/core-api';
 import { readyToSend, showError } from '../core/forms';
 import { homeFor } from '../core/guards';
+import { InstantPipe } from '../core/pipes';
+import { retryAfter } from '../core/problem';
 import { Session } from '../core/session';
 import { ProblemBox } from '../shared/problem-box';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [ReactiveFormsModule, ProblemBox],
+  imports: [ReactiveFormsModule, InstantPipe, ProblemBox],
   template: `
     <div class="card narrow">
       <h1>Sign in</h1>
@@ -39,6 +43,9 @@ import { ProblemBox } from '../shared/problem-box';
           }
         </div>
         <app-problem-box [problem]="command.problem()" />
+        @if (retryAt(); as at) {
+          <p class="note" role="status">Try again after {{ at | instant }}.</p>
+        }
         <button type="submit" [disabled]="command.running()">Sign in</button>
       </form>
     </div>
@@ -50,6 +57,8 @@ export class SignIn {
   readonly expired = input<string>();
 
   protected readonly command = new Command();
+  /** Set when the server said there were too many attempts (429) and when to try again. */
+  protected readonly retryAt = signal<string | null>(null);
   protected readonly showError = showError;
   protected readonly form = new FormGroup({
     username: new FormControl('', { nonNullable: true, validators: Validators.required }),
@@ -60,12 +69,17 @@ export class SignIn {
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly now = inject(CLOCK);
 
   protected submit(): void {
     if (!readyToSend(this.form, this.host.nativeElement)) {
       return;
     }
-    this.command.run(this.api.login(this.form.getRawValue()), (login) => {
+    this.retryAt.set(null);
+    const attempt = this.api.login(this.form.getRawValue()).pipe(
+      tap({ error: (error: unknown) => this.retryAt.set(retryAfter(error, this.now())?.toISOString() ?? null) }),
+    );
+    this.command.run(attempt, (login) => {
       this.session.start(login);
       this.form.reset();
       const wanted = this.returnUrl();

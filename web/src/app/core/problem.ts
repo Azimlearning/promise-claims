@@ -20,3 +20,22 @@ export function toProblem(error: unknown): Problem {
 export function isUnavailable(problem: Problem): boolean {
   return problem.status === 0 || problem.status >= 500;
 }
+
+/**
+ * When a 429 (too many attempts) says to try again, or null. Retry-After is either a number of seconds
+ * or an HTTP date (RFC 9110 section 10.2.3).
+ */
+export function retryAfter(error: unknown, now: Date): Date | null {
+  if (!(error instanceof HttpErrorResponse) || error.status !== 429) {
+    return null;
+  }
+  const header = error.headers.get('Retry-After')?.trim();
+  if (!header) {
+    return null;
+  }
+  if (/^\d+$/.test(header)) {
+    return new Date(now.getTime() + Number(header) * 1000);
+  }
+  const date = Date.parse(header);
+  return Number.isNaN(date) ? null : new Date(date);
+}
