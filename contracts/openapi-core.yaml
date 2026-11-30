@@ -119,6 +119,14 @@ paths:
   /api/claims/{claimId}/reassignment:
     parameters: [ { $ref: '#/components/parameters/ClaimId' } ]
     post: { tags: [manager], operationId: reassignClaim, requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Reassignment' } } } }, responses: *command }
+  /api/officers:
+    get:
+      tags: [manager]
+      operationId: listOfficers
+      description: Officers in the manager's market, for reassignment.
+      responses:
+        '200': { description: Officers, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Officer' } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /api/approvals:
     get:
       tags: [manager]
@@ -150,7 +158,7 @@ components:
     Line: { type: string, enum: [MOTOR, PROPERTY] }
     ClaimStatus: { type: string, enum: [REPORTED, UNDER_REVIEW, INFO_REQUESTED, PENDING_APPROVAL, OFFERED, ACCEPTED, SETTLED, REJECTED, WITHDRAWN] }
     PromiseType: { type: string, enum: [ACKNOWLEDGE, CHASE_INFO, ASSIGN_ASSESSOR, ASSESS, STATUS_UPDATE, DECIDE, PAY, PROVIDE_INFO] }
-    PromiseOutcome: { type: string, enum: [OPEN, KEPT, KEPT_LATE, CANCELLED] }
+    PromiseOutcome: { type: string, enum: [OPEN, KEPT, KEPT_LATE, MISSED, CANCELLED], description: 'MISSED means it was still unkept when it fell away (D-24). CANCELLED is used only when it was not yet due.' }
     Amount: { type: string, pattern: '^\d{1,15}\.\d{2}$', examples: ['5000.00'] }
     Money: { type: object, required: [amount, currency], properties: { amount: { $ref: '#/components/schemas/Amount' }, currency: { type: string, pattern: '^[A-Z]{3}$' } } }
     Reason: { type: string, minLength: 3, maxLength: 1000 }
@@ -191,6 +199,7 @@ components:
     InfoItem: { type: object, required: [itemId, label, whyNeeded], properties: { itemId: { type: string, format: uuid }, label: { type: string }, whyNeeded: { type: string }, answer: { type: [string, 'null'] } } }
     TimelineEntry: { type: object, required: [at, action, toStatus], properties: { at: { type: string, format: date-time }, action: { type: string }, actorName: { type: string }, fromStatus: { type: [string, 'null'] }, toStatus: { type: string }, reason: { type: [string, 'null'] } } }
     QueueItem: { type: object, required: [claimId, claimNumber, version, status, line, kind, reasons], properties: { claimId: { type: string, format: uuid }, claimNumber: { type: string }, version: { type: integer }, status: { $ref: '#/components/schemas/ClaimStatus' }, line: { $ref: '#/components/schemas/Line' }, kind: { type: string, enum: [SUGGESTED, OPEN, MINE] }, reasons: { type: array, items: { type: string } }, nextPromise: { anyOf: [ { $ref: '#/components/schemas/Promise' }, { type: 'null' } ] } } }
+    Officer: { type: object, required: [officerId, displayName, lines, authorityLimit], properties: { officerId: { type: string, format: uuid }, displayName: { type: string }, lines: { type: array, items: { $ref: '#/components/schemas/Line' } }, authorityLimit: { $ref: '#/components/schemas/Money' } } }
     Approval: { type: object, required: [approvalId, claimId, claimNumber, claimVersion, subject, amount, requestedBy, requestedAt, reason], properties: { approvalId: { type: string, format: uuid }, claimId: { type: string, format: uuid }, claimNumber: { type: string }, claimVersion: { type: integer }, subject: { type: string, enum: [RESERVE, SETTLEMENT] }, amount: { $ref: '#/components/schemas/Money' }, requestedBy: { type: string }, requestedAt: { type: string, format: date-time }, reason: { type: string } } }
     VersionOnly: { type: object, required: [expectedVersion], properties: { expectedVersion: { type: integer, minimum: 1 } } }
     WithReason: { type: object, required: [expectedVersion, reason], properties: { expectedVersion: { type: integer, minimum: 1 }, reason: { $ref: '#/components/schemas/Reason' } } }
