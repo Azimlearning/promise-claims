@@ -167,6 +167,15 @@ abstract class InsightsTestBase {
         return promise.put("closedAt", "2026-12-09T00:00:00Z").put("outcome", "KEPT");
     }
 
+    /** Closes the promise as core does when it falls away after its due time (D-24). */
+    static ObjectNode miss(ObjectNode promise) {
+        return promise.put("closedAt", "2026-12-09T00:00:00Z").put("outcome", "MISSED");
+    }
+
+    static ObjectNode cancel(ObjectNode promise) {
+        return promise.put("closedAt", "2026-12-09T00:00:00Z").put("outcome", "CANCELLED");
+    }
+
     // ---- Kafka
 
     void send(JsonNode e) throws Exception {

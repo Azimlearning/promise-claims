@@ -32,7 +32,7 @@ public class Reports {
     }
 
     /** The row without an officer is unassigned work. */
-    public record WorkloadRow(UUID officerId, long openClaims, long overduePromises, long stageRestarts) {
+    public record WorkloadRow(UUID officerId, long openClaims, long overduePromises, long missedPromises, long stageRestarts) {
     }
 
     public record Risk(Instant asOf, List<RiskRow> rows) {
@@ -62,28 +62,48 @@ public class Reports {
         return new Exposure(newest(market), rows);
     }
 
-    /** A promise is overdue after its due time, not at it, as in claims-core. */
+    /**
+     * One line per claim first, then added up per officer. Open claims give the open count, restarts and overdue
+     * promises; a promise is overdue after its due time, not at it, as in claims-core. Missed promises count on open
+     * and closed claims alike (D-24), so an officer whose claims are all closed keeps a row while anything was missed.
+     * A missed promise is charged to the claim's current officer: Insights does not know who held it before.
+     */
     public Workload workload(String market) {
         List<WorkloadRow> rows = jdbc.sql("""
-                        select c.officer_id, count(*) as open_claims, sum(c.stage_restarts) as stage_restarts,
-                               sum((select count(*) from promise_view p
-                                    where p.claim_id = c.claim_id and p.owed_by = 'INSURER' and p.due_at < :now)) as overdue_promises
-                        from claim_view c
-                        where c.market = :market and c.status not in ('SETTLED', 'REJECTED', 'WITHDRAWN')
-                        group by c.officer_id order by c.officer_id nulls last
+                        with claims as (
+                            select c.officer_id, c.stage_restarts,
+                                   c.status not in ('SETTLED', 'REJECTED', 'WITHDRAWN') as is_open,
+                                   (select count(*) from promise_view p where p.claim_id = c.claim_id
+                                        and p.owed_by = 'INSURER' and not p.missed and p.due_at < :now) as overdue,
+                                   (select count(*) from promise_view p where p.claim_id = c.claim_id
+                                        and p.owed_by = 'INSURER' and p.missed) as missed
+                            from claim_view c where c.market = :market
+                        )
+                        select officer_id,
+                               count(*) filter (where is_open) as open_claims,
+                               coalesce(sum(overdue) filter (where is_open), 0) as overdue_promises,
+                               sum(missed) as missed_promises,
+                               coalesce(sum(stage_restarts) filter (where is_open), 0) as stage_restarts
+                        from claims
+                        group by officer_id
+                        having count(*) filter (where is_open) > 0 or sum(missed) > 0
+                        order by officer_id nulls last
                         """)
                 .param("market", market).param("now", utc(clock.instant())).query(WorkloadRow.class).list();
         return new Workload(newest(market), rows);
     }
 
-    /** A day here is 24 hours. The limit is included, so withinDays 0 shows a promise due at this very moment. */
+    /**
+     * Open promises only: a missed one is already closed. A day here is 24 hours. The limit is included, so withinDays 0
+     * shows a promise due at this very moment.
+     */
     public Risk promisesAtRisk(String market, int withinDays) {
         Instant now = clock.instant();
         List<RiskRow> rows = jdbc.sql("""
                         select c.claim_id, c.claim_number, c.officer_id, p.type, p.due_at, p.due_at < :now as overdue
                         from promise_view p join claim_view c on c.claim_id = p.claim_id
                         where c.market = :market and c.status not in ('SETTLED', 'REJECTED', 'WITHDRAWN')
-                          and p.owed_by = 'INSURER' and p.due_at <= :limit
+                          and p.owed_by = 'INSURER' and not p.missed and p.due_at <= :limit
                         order by p.due_at, c.claim_number, p.promise_id
                         """)
                 .param("market", market).param("now", utc(now)).param("limit", utc(now.plus(Duration.ofDays(withinDays))))

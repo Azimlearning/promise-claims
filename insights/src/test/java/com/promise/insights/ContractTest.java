@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,14 @@ class ContractTest extends InsightsTestBase {
         compare("exposure", "ExposureReport");
         compare("workload", "WorkloadReport");
         compare("promises-at-risk", "RiskReport");
+    }
+
+    /** Insights matches this outcome by its exact text to count missed promises, so it must stay in the core contract. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theCoreContractStillCallsAMissedPromiseMissed() throws Exception {
+        Map<String, Object> core = new Yaml().load(Files.readString(Path.of("../contracts/openapi-core.yaml")));
+        assertThat((List<String>) at(core, "components", "schemas", "PromiseOutcome").get("enum")).contains("MISSED");
     }
 
     @Test

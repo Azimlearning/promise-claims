@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.test.annotation.DirtiesContext;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** Starts with its own topic and schema, because it re-reads the whole topic. */
@@ -30,6 +31,7 @@ class RebuildTest extends InsightsTestBase {
         claim(deciding).put("officerId", omar.toString()).put("stageRestarts", 3);
         promise(deciding, "DECIDE", "INSURER", NOW.plusSeconds(60));
         promise(deciding, "STATUS_UPDATE", "INSURER", NOW.minusSeconds(60));
+        miss(promise(deciding, "ASSESS", "INSURER", NOW.minusSeconds(60)));
         send(deciding);
         send(assessing);
         send(deciding);
@@ -37,7 +39,9 @@ class RebuildTest extends InsightsTestBase {
         ObjectNode paying = event(settled, 1, "300.00", "MY", "MYR", "ACCEPTED");
         promise(paying, "PAY", "INSURER", NOW);
         send(paying);
-        send(event(settled, 2, "0.00", "MY", "MYR", "SETTLED").put("occurredAt", "2026-12-05T00:00:00Z"));
+        ObjectNode closed = event(settled, 2, "0.00", "MY", "MYR", "SETTLED").put("occurredAt", "2026-12-05T00:00:00Z");
+        miss(promise(closed, "PAY", "INSURER", NOW));
+        send(closed);
 
         ObjectNode unassigned = event(waiting, 1, "50.00", "MY", "MYR", "REPORTED");
         promise(unassigned, "ACKNOWLEDGE", "INSURER", NOW.minusSeconds(1));
@@ -51,6 +55,8 @@ class RebuildTest extends InsightsTestBase {
         List<String> before = reports();
         assertThat(report("promises-at-risk", "MY").get("rows")).hasSize(3);
         assertThat(report("workload", "MY").get("rows")).hasSize(2);
+        JsonNode workload = report("workload", "MY");
+        assertThat(workload.at("/rows/0/missedPromises").asInt() + workload.at("/rows/1/missedPromises").asInt()).isEqualTo(2);
         assertThat(report("exposure", "SG").at("/rows/0/exposure").asString()).isEqualTo("70.00");
 
         MessageListenerContainer listener = listener();

@@ -40,6 +40,22 @@ class StoredPromisesTest extends InsightsTestBase {
     }
 
     @Test
+    void missedPromisesAreKeptAsMissedAndOtherClosedOnesAreDropped() throws Exception {
+        UUID id = UUID.randomUUID();
+        ObjectNode e = claimEvent(id, 1);
+        promise(e, "ASSESS", "INSURER", NOW);
+        miss(promise(e, "DECIDE", "INSURER", NOW.minusSeconds(60)));
+        miss(promise(e, "PROVIDE_INFO", "CLAIMANT", NOW.minusSeconds(60)));
+        close(promise(e, "ACKNOWLEDGE", "INSURER", NOW));
+        cancel(promise(e, "STATUS_UPDATE", "INSURER", NOW.plusSeconds(60)));
+        send(e);
+        awaitHandled();
+        assertThat(jdbc.sql("select type || ' missed=' || missed from promise_view where claim_id = ? order by type")
+                .param(id).query(String.class).list())
+                .containsExactly("ASSESS missed=false", "DECIDE missed=true", "PROVIDE_INFO missed=true");
+    }
+
+    @Test
     void anEventThatIsNotNewerLeavesThePromisesAlone() throws Exception {
         UUID id = UUID.randomUUID();
         send(withPromise(id, 2, "PAY"));
