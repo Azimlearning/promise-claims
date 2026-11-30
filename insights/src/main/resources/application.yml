@@ -10,7 +10,7 @@ spring:
   kafka:
     bootstrap-servers: ${PROMISE_KAFKA:localhost:9092}
     consumer:
-      group-id: insights
+      group-id: ${PROMISE_INSIGHTS_GROUP:insights-v2}
       auto-offset-reset: earliest
       enable-auto-commit: false
     listener:

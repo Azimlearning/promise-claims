@@ -3,15 +3,13 @@ package com.promise.insights;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
+/** Writes what the reports read. */
 @Repository
 public class ClaimViewRepository {
-
-    public record ExposureRow(String market, String line, String currency, long openClaims, String exposure) {
-    }
 
     private final JdbcClient jdbc;
 
@@ -19,10 +17,15 @@ public class ClaimViewRepository {
         this.jdbc = jdbc;
     }
 
-    /** One statement, so duplicates and old versions cannot overwrite newer state even if they arrive together. */
+    /**
+     * The first statement checks the version and locks the claim's row until the transaction ends. A second event for
+     * the same claim waits there, then compares itself with what the first one saved. Only a newer event gets past it
+     * to replace the promises.
+     */
+    @Transactional
     public boolean applyIfNewer(ClaimEvent event) {
         ClaimEvent.State c = event.claim();
-        return jdbc.sql("""
+        boolean newer = jdbc.sql("""
                         insert into claim_view (claim_id, claim_number, version, status, market, line, currency, officer_id,
                             exposure, stage_restarts, occurred_at)
                         values (:id, :number, :version, :status, :market, :line, :currency, :officer, :exposure, :restarts, :at)
@@ -35,25 +38,25 @@ public class ClaimViewRepository {
                 .param("id", c.claimId()).param("number", c.claimNumber()).param("version", c.version())
                 .param("status", c.status()).param("market", c.market()).param("line", c.line())
                 .param("currency", c.currency()).param("officer", c.officerId()).param("exposure", c.exposureAmount())
-                .param("restarts", c.stageRestarts())
-                .param("at", OffsetDateTime.ofInstant(event.occurredAt(), ZoneOffset.UTC)).update() == 1;
+                .param("restarts", c.stageRestarts()).param("at", utc(event.occurredAt())).update() == 1;
+        if (newer) {
+            replacePromises(c);
+        }
+        return newer;
     }
 
-    /** Totals come from current rows, never from adding up events. Currencies are never mixed. */
-    public List<ExposureRow> exposure(String market) {
-        return jdbc.sql("""
-                        select market, line, currency,
-                               count(*) filter (where status not in ('SETTLED', 'REJECTED', 'WITHDRAWN')) as open_claims,
-                               sum(exposure)::text as exposure
-                        from claim_view where market = :market
-                        group by market, line, currency order by line, currency
-                        """)
-                .param("market", market).query(ExposureRow.class).list();
+    private void replacePromises(ClaimEvent.State c) {
+        jdbc.sql("delete from promise_view where claim_id = :claim").param("claim", c.claimId()).update();
+        for (ClaimEvent.PromiseItem p : c.promises()) {
+            if (p.closedAt() == null) {
+                jdbc.sql("insert into promise_view (promise_id, claim_id, type, owed_by, due_at) values (:id, :claim, :type, :owedBy, :due)")
+                        .param("id", p.promiseId()).param("claim", c.claimId()).param("type", p.type())
+                        .param("owedBy", p.owedBy()).param("due", utc(p.dueAt())).update();
+            }
+        }
     }
 
-    public Instant newest(String market) {
-        OffsetDateTime at = jdbc.sql("select max(occurred_at) from claim_view where market = :market")
-                .param("market", market).query(OffsetDateTime.class).optional().orElse(null);
-        return at == null ? null : at.toInstant();
+    private static OffsetDateTime utc(Instant at) {
+        return OffsetDateTime.ofInstant(at, ZoneOffset.UTC);
     }
 }

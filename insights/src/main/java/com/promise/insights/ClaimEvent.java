@@ -2,6 +2,7 @@ package com.promise.insights;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -9,7 +10,12 @@ import java.util.UUID;
 public record ClaimEvent(int schemaVersion, Instant occurredAt, String correlationId, State claim) {
 
     public record State(UUID claimId, String claimNumber, int version, String status, String market, String line,
-                        String currency, UUID officerId, BigDecimal exposureAmount, int stageRestarts) {
+                        String currency, UUID officerId, BigDecimal exposureAmount, int stageRestarts,
+                        List<PromiseItem> promises) {
+    }
+
+    /** Open while closedAt is null. */
+    public record PromiseItem(UUID promiseId, String type, String owedBy, Instant dueAt, Instant closedAt) {
     }
 
     /** Throws if the message cannot be trusted, so that it goes to the dead-letter topic. */
@@ -25,6 +31,14 @@ public record ClaimEvent(int schemaVersion, Instant occurredAt, String correlati
         Objects.requireNonNull(claim.exposureAmount(), "exposureAmount");
         if (claim.version() < 1) {
             throw new IllegalArgumentException("Claim version must be at least 1");
+        }
+        Objects.requireNonNull(claim.promises(), "promises");
+        for (PromiseItem p : claim.promises()) {
+            Objects.requireNonNull(p, "promise");
+            Objects.requireNonNull(p.promiseId(), "promiseId");
+            Objects.requireNonNull(p.type(), "promise type");
+            Objects.requireNonNull(p.owedBy(), "promise owedBy");
+            Objects.requireNonNull(p.dueAt(), "promise dueAt");
         }
     }
 }
