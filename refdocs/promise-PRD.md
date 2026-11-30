@@ -186,6 +186,12 @@ Real payments, real email or SMS, single sign-on, cloud deployment, fraud detect
 | D-21 | Insights consumer group `insights-v2`; upgrade re-reads the topic once | Version 1 discarded promises |
 | D-22 | An event with a promise missing who owes it is parked | Otherwise the promise vanishes from reports silently |
 | D-23 | "Due within N days" means N x 24 hours | Simple warning window; shown as such on screen |
+| D-24 | A missed deadline is recorded as MISSED, never cancelled away | The product exists to make missed promises visible (inbox 1) |
+| D-25 | The outbox gives up on an event after bounded retries and parks it | One refused event must not stop all others (inbox 5) |
+| D-26 | Login attempts are limited; demo users get separate passwords | Unauthenticated clients could slow everyone (inbox 2) |
+| D-27 | Metrics are for staff only; assignment waits out database outages like Insights | Least privilege; one rule for both consumers (inbox 4, 6) |
+| D-28 | Claimants see "Offer ready", not the internal approval or the manager's name | The brief keeps internal approvals from claimants (A1, inbox 3) |
+| D-29 | Lane rules A2, A3, B1, B2 kept as built | Safe defaults; nothing is lost |
 
 ---
 

@@ -42,3 +42,4 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 30 | (from 29) | **AI design flaw found by AI:** the promise ledger erased overdue deadlines, re-opening the restart loophole the product exists to expose | Awaiting ruling | TODO(dev) | inbox 1 |
 | 31 | (from 29) | **AI mistake found by AI:** the outbox relay the AI wrote in P2 can be blocked forever by one refused event | Awaiting ruling | TODO(dev) | inbox 5 |
 | 32 | (from 29) | **Docs drift:** STATUS still said P3 had not started; found by the panel examiner | Corrected by AI | n/a | STATUS |
+| 33 | P4 rulings | Developer delegated the rulings; AI accepted all six findings, changed A1, kept A2, A3, B1, B2, and added an officer list and one timestamp per command | Delegated to AI | "u suggest best one, make sure has solid reasoning"; "Keep, fix it" (D-17); "After P5 fixes" (merge) | D-24 to D-29 |

@@ -94,6 +94,28 @@ See D-20.
 ### D-23: A day in `withinDays` is 24 hours
 See D-20.
 
+### P4 rulings (delegated): D-24 to D-29
+**How these were decided:** the developer delegated the choice: "u suggest best one, make sure has solid reasoning"; "u suggest best one, make sure has solid reasoning then just justify". The reasoning below is **the AI's**, adopted by the developer by delegation. The developer still needs to state it in their own words.
+
+### D-24: Missed deadlines stay recorded
+**Decision:** a promise that is overdue when it is closed, cancelled or replaced gets the outcome MISSED, stays in the event, and is counted for managers. **Why (AI):** the Promise Ledger exists to make missed promises visible; erasing them reopens the loophole D-05 was made to expose. **Rejected:** KEPT_LATE (it was not kept).
+
+### D-25: Bounded outbox retries
+**Decision:** an event that fails to send a set number of times is parked and the relay moves on; events carry only open and recently closed promises so they cannot grow without limit. **Why (AI):** a silent stall of all reporting is worse than one parked event. **Keeps D-17.**
+**Developer's words on D-17:** "Keep, fix it"
+
+### D-26: Login limits
+**Decision:** failed logins limited per username and per address; each demo user has its own generated password. **Why (AI):** password checks are deliberately slow, so unlimited attempts let anyone slow the service.
+
+### D-27: Metrics and outages
+**Decision:** `/actuator/metrics` for staff only; the assignment listener waits out database failures like Insights (D-20). **Why (AI):** least privilege; one behaviour for both consumers.
+
+### D-28: What claimants see of approval
+**Decision:** the claimant's timeline shows "Offer ready" with no approver name; approval steps stay internal. **Why (AI):** the brief keeps internal approvals from claimants. **Changes:** lane decision A1.
+
+### D-29: Lane rules kept
+**Decision:** A2 (new timeline entries hidden from claimants until allowed), A3 (fresh assessment after new information), B1 (expired suggestions go to the open queue), B2 (a decliner may still pick the claim later). **Why (AI):** safe defaults, and no claim is ever lost.
+
 ---
 
 ## Working assumptions (`ASSUMED:`)
