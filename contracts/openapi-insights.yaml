@@ -1,0 +1,36 @@
+openapi: 3.1.0
+info:
+  title: Promise Insights API
+  version: 1.0.0
+  description: Read-only figures built from Kafka. They can lag, so each answer says how fresh it is.
+servers:
+  - url: http://localhost:8082
+security:
+  - bearer: []
+paths:
+  /api/insights/exposure:
+    get:
+      operationId: getExposure
+      description: Manager only. Outstanding liability in the manager's market, one row per line and currency.
+      responses:
+        '200': { description: Exposure, content: { application/json: { schema: { $ref: '#/components/schemas/ExposureReport' } } } }
+  /api/insights/workload:
+    get:
+      operationId: getWorkload
+      description: Manager only. Open work and overdue promises per officer in the manager's market.
+      responses:
+        '200': { description: Workload, content: { application/json: { schema: { $ref: '#/components/schemas/WorkloadReport' } } } }
+  /api/insights/promises-at-risk:
+    get:
+      operationId: getPromisesAtRisk
+      parameters: [ { name: withinDays, in: query, schema: { type: integer, minimum: 0, maximum: 60, default: 3 } } ]
+      responses:
+        '200': { description: Open insurer promises that are overdue or due soon, content: { application/json: { schema: { $ref: '#/components/schemas/RiskReport' } } } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    AsOf: { type: [string, 'null'], format: date-time, description: Time of the newest event applied; null if none }
+    ExposureReport: { type: object, required: [asOf, rows], properties: { asOf: { $ref: '#/components/schemas/AsOf' }, rows: { type: array, items: { type: object, required: [market, line, currency, openClaims, exposure], properties: { market: { type: string }, line: { type: string }, currency: { type: string }, openClaims: { type: integer }, exposure: { type: string } } } } } }
+    WorkloadReport: { type: object, required: [asOf, rows], properties: { asOf: { $ref: '#/components/schemas/AsOf' }, rows: { type: array, items: { type: object, required: [officerId, openClaims, overduePromises, stageRestarts], properties: { officerId: { type: [string, 'null'], format: uuid }, openClaims: { type: integer }, overduePromises: { type: integer }, stageRestarts: { type: integer } } } } } }
+    RiskReport: { type: object, required: [asOf, rows], properties: { asOf: { $ref: '#/components/schemas/AsOf' }, rows: { type: array, items: { type: object, required: [claimId, claimNumber, type, dueAt, overdue], properties: { claimId: { type: string, format: uuid }, claimNumber: { type: string }, officerId: { type: [string, 'null'], format: uuid }, type: { type: string }, dueAt: { type: string, format: date-time }, overdue: { type: boolean } } } } } }
