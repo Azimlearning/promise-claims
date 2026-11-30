@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: claims-core
+  datasource:
+    url: ${PROMISE_CORE_DB_URL:jdbc:postgresql://localhost:5433/promise?currentSchema=core}
+    username: ${PROMISE_CORE_DB_USER:promise_core}
+    password: ${PROMISE_CORE_DB_PASSWORD}
+  flyway:
+    default-schema: ${PROMISE_CORE_DB_SCHEMA:core}
+  kafka:
+    bootstrap-servers: ${PROMISE_KAFKA:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        "[enable.idempotence]": true
+        "[max.block.ms]": 5000
+        "[request.timeout.ms]": 4000
+        "[delivery.timeout.ms]": 8000
+  mvc:
+    problemdetails:
+      enabled: true
+server:
+  port: ${PROMISE_CORE_PORT:8081}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+logging:
+  structured:
+    format:
+      console: ecs
+promise:
+  topic: claims.events.v1
+  outbox:
+    enabled: true
+    delay-ms: 500
+  jwt:
+    issuer: promise-core
+    lifetime: 1h
+    signing-key-file: ${PROMISE_JWT_SIGNING_KEY_FILE}
+    public-key-file: ${PROMISE_JWT_PUBLIC_KEY_FILE}

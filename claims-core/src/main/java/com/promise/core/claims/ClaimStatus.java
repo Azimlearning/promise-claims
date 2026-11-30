@@ -1,0 +1,5 @@
+package com.promise.core.claims;
+
+public enum ClaimStatus {
+    REPORTED, UNDER_REVIEW, INFO_REQUESTED, PENDING_APPROVAL, OFFERED, ACCEPTED, SETTLED, REJECTED, WITHDRAWN
+}
