@@ -55,9 +55,9 @@ public class LoginController {
     }
 
     @PostMapping("/api/auth/login")
-    ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+    ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) throws InterruptedException {
         String address = http.getRemoteAddr();
-        Optional<Duration> wait = limiter.tryAttempt(request.username(), address);
+        Optional<Duration> wait = limiter.beforeCheck(request.username(), address);
         if (wait.isPresent()) {
             long seconds = Math.max(1, (wait.get().toMillis() + 999) / 1000);
             ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
@@ -66,18 +66,25 @@ public class LoginController {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
                     .body(problem);
         }
-        Optional<Account> account = jdbc.sql("""
-                        select id, display_name, role, market, password_hash from app_user where username = :username
-                        """)
-                .param("username", request.username()).query(Account.class).optional();
-
-        // Always check a hash, so an unknown username takes as long as a wrong password.
-        boolean matches = passwords.matches(request.password(), account.map(Account::passwordHash).orElse(unusedHash));
-        if (account.isEmpty() || !matches) {
+        Optional<Account> account;
+        boolean failed = true;
+        try {
+            account = jdbc.sql("""
+                            select id, display_name, role, market, password_hash from app_user where username = :username
+                            """)
+                    .param("username", request.username()).query(Account.class).optional();
+            // Always check a hash, so an unknown username takes as long as a wrong password.
+            boolean matches = passwords.matches(request.password(), account.map(Account::passwordHash).orElse(unusedHash));
+            failed = account.isEmpty() || !matches;
+        } finally {
+            // Also when the check throws, so no sign-in is left waiting for it. An error counts as a failure,
+            // so an attempt cannot dodge the limit by making the check throw.
+            limiter.finished(request.username(), address, failed);
+        }
+        if (failed) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Wrong username or password"));
         }
-        limiter.succeeded(request.username(), address);
         Account user = account.get();
         Instant now = clock.instant();
         Instant expires = now.plus(settings.lifetime());
