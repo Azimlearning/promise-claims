@@ -1,0 +1,13 @@
+# Lane B: assignment
+
+**Owns:** new `com.promise.core.assignment`, migrations V20 to V29, its tests, and consumer settings in claims-core `application.yml`. Not `claims`, `promises`, `approvals`, `DemoData`, `insights/`, `web/`.
+
+Kernel to use: `ClaimCommands.execute`, `Claim.withOfficer/withStatus`, `ClaimViews`, `PromiseReader`; tables `staff_profile`, `staff_line`, `promise`, `claim`.
+
+1. **Scoring** as a pure function. Must have: same market, handles the line, authority covers the current reserve. Then lowest weighted workload: open claim 1, complex claim (reserve above 10000.00 in its own currency, a demonstration value) 2, plus 1 for each open insurer promise overdue or due within 2 days. Ties: fewest open claims, then username. Output plain-language reasons.
+2. **Suggestion store:** officer, score, reasons, outcome SUGGESTED, ACCEPTED, DECLINED, EXPIRED or OVERRIDDEN, actor, reason. At most one live suggestion per claim, enforced by a partial unique index.
+3. **Kafka listener**, group `promise.assignment.group` (default `assignment-suggester`), switch `promise.assignment.enabled` (default true). Suggest only if the claim in the database is still REPORTED, unassigned and has no live suggestion. Safe with duplicate and old events. Bad messages: 3 attempts, then `${promise.topic}.core.DLT` (3 partitions). If nobody qualifies, store nothing. A suggestion never changes the claim or its version. A slow or failing suggester never blocks reporting.
+4. **Expiry** after `promise.assignment.suggestion-ttl` (4 hours), using the injected clock.
+5. **Endpoints:** queue (SUGGESTED to me, OPEN I qualify for with no live suggestion to someone else, MINE; with reasons; ordered by next open insurer promise due, nulls last); acceptance (suggested officer, or any qualified officer if none is live; action ASSIGNMENT_ACCEPTED); decline (suggested officer, reason; then suggest the next qualified officer who has not declined; does not change the claim version, so define and document how `expectedVersion` is checked); reassignment (manager, same market; target must qualify; reason; REPORTED becomes UNDER_REVIEW, other open states stay; not in closed states; action REASSIGNED; live suggestion becomes OVERRIDDEN). Codes such as NOT_SUGGESTED_TO_YOU, NOT_QUALIFIED.
+
+**Tests must cover:** scoring; duplicates; an event after acceptance; a poison message; decline then next officer; nobody qualifies; expiry; reassignment rules; other market; authority exactly at the reserve; and over HTTP, two officers accepting at once, repeated enough to be meaningful, with exactly one 200, one 409 and one officer recorded. Use a unique consumer group per test run.
