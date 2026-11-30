@@ -96,8 +96,12 @@ class OfficerActions {
         });
     }
 
-    /** Complete documents open ASSESS; a new question cancels it until the answers arrive. */
+    /**
+     * Complete documents open ASSESS; a new question closes it (CANCELLED, or MISSED if overdue) until the answers
+     * arrive and open a new one.
+     */
     private boolean documentsAreComplete(Claim c) {
-        return promises.shown(c.id()).stream().anyMatch(p -> p.type().equals("ASSESS") && !p.outcome().equals("CANCELLED"));
+        return promises.shown(c.id()).stream()
+                .anyMatch(p -> p.type().equals("ASSESS") && List.of("OPEN", "KEPT", "KEPT_LATE").contains(p.outcome()));
     }
 }
