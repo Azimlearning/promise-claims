@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: insights
+  datasource:
+    url: ${PROMISE_INSIGHTS_DB_URL:jdbc:postgresql://localhost:5433/promise?currentSchema=insights}
+    username: ${PROMISE_INSIGHTS_DB_USER:promise_insights}
+    password: ${PROMISE_INSIGHTS_DB_PASSWORD}
+  flyway:
+    default-schema: ${PROMISE_INSIGHTS_DB_SCHEMA:insights}
+  kafka:
+    bootstrap-servers: ${PROMISE_KAFKA:localhost:9092}
+    consumer:
+      group-id: insights
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+    producer:
+      acks: all
+  mvc:
+    problemdetails:
+      enabled: true
+server:
+  port: ${PROMISE_INSIGHTS_PORT:8082}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+logging:
+  structured:
+    format:
+      console: ecs
+promise:
+  topic: claims.events.v1
+  jwt:
+    issuer: promise-core
+    public-key-file: ${PROMISE_JWT_PUBLIC_KEY_FILE}
