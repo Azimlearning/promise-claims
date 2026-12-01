@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### 2026-12-01: README front page
+- **Changed:** README rewritten; logo and six screenshots in `docs/readme/`.
+- **Verified:** 22 local links resolve; 15 badge images load.
+
 ### 2026-12-01: first-run intro and tour
 - **Changed:** `web/src/app/onboarding/`, app shell, two screens marked for the tour, styles.
 - **Decided:** D-30.

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Promise logo">
+  <rect width="128" height="128" rx="28" fill="#2b5673"/>
+  <path d="M64 22 a42 42 0 1 1 -41 51" fill="none" stroke="#9cc7e4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M42 65 L58 81 L90 49" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
