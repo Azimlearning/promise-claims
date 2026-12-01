@@ -1,16 +1,16 @@
 # Builds one Spring Boot service. Usage: docker build -f deploy/service.Dockerfile --build-arg MODULE=claims-core .
-FROM eclipse-temurin:25-jdk-noble AS build
+# The Maven image already contains the build tool, so nothing has to download it during the build.
+FROM maven:3.10.2-eclipse-temurin-25 AS build
 ARG MODULE
 WORKDIR /src
-COPY mvnw pom.xml ./
-COPY .mvn .mvn
+COPY pom.xml ./
 COPY claims-core/pom.xml claims-core/pom.xml
 COPY insights/pom.xml insights/pom.xml
-# Download dependencies once, so code changes rebuild quickly.
-RUN chmod +x mvnw && ./mvnw -B -q -pl ${MODULE} -am dependency:go-offline
+# Download dependencies once, so code changes rebuild quickly. They are kept in /deps, which no image layer drops.
+RUN mvn -B -q -Dmaven.repo.local=/deps -pl ${MODULE} -am dependency:go-offline
 COPY claims-core/src claims-core/src
 COPY insights/src insights/src
-RUN ./mvnw -B -q -o -DskipTests -pl ${MODULE} -am package && cp ${MODULE}/target/${MODULE}-*.jar /app.jar
+RUN mvn -B -q -o -Dmaven.repo.local=/deps -DskipTests -pl ${MODULE} -am package && cp ${MODULE}/target/${MODULE}-*.jar /app.jar
 
 FROM eclipse-temurin:25-jre-noble
 # Never run as root.

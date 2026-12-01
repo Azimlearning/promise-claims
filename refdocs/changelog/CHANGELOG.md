@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### 2026-12-01: Docker build no longer downloads Maven
+- **Changed:** `deploy/service.Dockerfile` builds from the official Maven image.
+- **Why:** a CI run failed when Maven's server answered 429 to the wrapper's download.
+- **Verified:** by CI only; this machine has no Docker.
+
 ### 2026-12-01: README front page
 - **Changed:** README rewritten; logo and six screenshots in `docs/readme/`.
 - **Verified:** 22 local links resolve; 15 badge images load.
