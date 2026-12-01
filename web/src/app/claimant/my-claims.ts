@@ -12,7 +12,7 @@ import { Pager } from '../shared/pager';
   imports: [RouterLink, DayPipe, LabelPipe, LoadState, Pager],
   template: `
     <h1>My claims</h1>
-    <p><a routerLink="/claims/new">Report a claim</a></p>
+    <p><a routerLink="/claims/new" data-tour="report">Report a claim</a></p>
     <app-load-state [loader]="page" (retry)="load(wanted)" />
     @if (page.value(); as p) {
       <div class="card">

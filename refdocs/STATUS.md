@@ -42,6 +42,8 @@
 | 2026-12-01 | CI, refute fixes | GitHub Actions on `ac461c7` | Web, backend and Compose passed |
 | 2026-12-01 | CI, final | GitHub Actions run 46538186571 on `7c807d7` | claims-core 254, insights 45, web 146: no failures; Compose started the platform, reported a claim and showed exposure MYR 5,000.00 |
 | 2026-12-01 | Manual check | Developer ran the app on localhost (`scripts/start.ps1` logs show a clean start) | Developer reported it looks good; steps not recorded |
+| 2026-12-01 | Onboarding | Web tests and build | 161 of 161 passed; initial bundle 300.87 kB |
+| 2026-12-01 | Onboarding in a headless browser | Three roles at 1440x900 and 390x844, light and dark | Slides aligned, every tour stop on screen, not shown again after signing in again, replay works, reduced motion respected, no page errors. Two layout faults found and fixed first |
 
 The merged result of `d25f16a` and `7c807d7` was checked by CI only; the developer asked for no further local tests or live check.
 

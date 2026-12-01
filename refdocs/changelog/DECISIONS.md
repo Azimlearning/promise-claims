@@ -116,6 +116,10 @@ See D-20.
 ### D-29: Lane rules kept
 **Decision:** A2 (new timeline entries hidden from claimants until allowed), A3 (fresh assessment after new information), B1 (expired suggestions go to the open queue), B2 (a decliner may still pick the claim later). **Why (AI):** safe defaults, and no claim is ever lost.
 
+### D-30: First-run intro and tour
+**Decision:** three slides, then a spotlight tour of real controls, per role. Remembered per user in the browser (a "seen" flag only, kept in memory if storage is blocked). "Show the intro again" is in the header for everyone. The page behind is inert meanwhile. No library. **Why (AI):** a first-time user gets no explanation of the screens; browser storage needs no backend change. **Trade-off:** a new browser shows it again, and it is more web code to explain.
+**Developer's words:** "pls do /azimskill:onboarding on the app"
+
 ---
 
 ## Working assumptions (`ASSUMED:`)

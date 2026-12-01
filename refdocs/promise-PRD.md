@@ -192,6 +192,7 @@ Real payments, real email or SMS, single sign-on, cloud deployment, fraud detect
 | D-27 | Metrics are for staff only; assignment waits out database outages like Insights | Least privilege; one rule for both consumers (inbox 4, 6) |
 | D-28 | Claimants see "Offer ready", not the internal approval or the manager's name | The brief keeps internal approvals from claimants (A1, inbox 3) |
 | D-29 | Lane rules A2, A3, B1, B2 kept as built | Safe defaults; nothing is lost |
+| D-30 | First-run intro and tour, per user in the browser, replayable | Developer asked for onboarding; no server change needed |
 
 ---
 

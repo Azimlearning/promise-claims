@@ -17,11 +17,11 @@ const SECTIONS: { kind: QueueKind; title: string; empty: string }[] = [
   imports: [RouterLink, InstantPipe, LabelPipe, LoadState],
   template: `
     <h1>Queue</h1>
-    <p><button type="button" class="quiet" [disabled]="items.loading()" (click)="load()">Refresh</button></p>
+    <p><button type="button" class="quiet" data-tour="refresh" [disabled]="items.loading()" (click)="load()">Refresh</button></p>
     <app-load-state [loader]="items" (retry)="load()" />
     @if (items.value()) {
       @for (s of sections(); track s.kind) {
-        <section class="card">
+        <section class="card" [attr.data-tour]="'queue-' + s.kind">
           <h2>{{ s.title }} ({{ s.items.length }})</h2>
           <ul class="plain">
             @for (item of s.items; track item.claimId) {

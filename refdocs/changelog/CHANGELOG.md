@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### 2026-12-01: first-run intro and tour
+- **Changed:** `web/src/app/onboarding/`, app shell, two screens marked for the tour, styles.
+- **Decided:** D-30.
+- **Deviations:** the stylesheet is not checked by a unit test; the headless browser check covers it.
+- **Verified:** 161 web tests, production build, headless check (see STATUS).
+- **Known issues / next steps:** the "seen" flag is per browser.
+
 ### 2026-12-01: refute fixes, remaining tests, Compose, CI and merge
 - **Changed:** findings 16-18 fixed; tests for findings 7, 8 and 10-15; Docker Compose and CI; README rewritten; `scripts/start.ps1`; merged to `main` and pushed.
 - **Decided:** developer accepted findings 7-15, approved the contracts and the merge, and asked for no further local tests or live check.

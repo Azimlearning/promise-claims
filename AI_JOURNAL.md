@@ -55,4 +55,4 @@ A running log of what was asked, what AI produced, and what was accepted, challe
 | 43 | Property data for manual testing | AI recommended adding a property policy to the demo data | Rejected: not needed | "2- its fine" | STATUS |
 | 44 | Reasons in this journal | AI recommended writing the developer's reasons here, since the brief asks for brief reasoning | Overridden: given on request, not written here | — | this file |
 | 45 | Stale notes | AI found run notes and a "generated web client" claim that were no longer true | Accepted | "small fix, sure can fix" | CLAUDE.md |
-
+| 46 | First-run onboarding | AI built a three-slide intro and a spotlight tour per role, with tests; its browser check found two layout faults, which it fixed | Requested by the developer | "pls do /azimskill:onboarding on the app and also /azimskill:readme-setup" | D-30 |
