@@ -37,3 +37,16 @@ scratch/
 *.log
 .claude/settings.local.json
 .claude/worktrees/
+
+# Keystores
+*.p12
+*.jks
+
+# Stray compiler, JVM and tool output
+*.class
+replay_pid*
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.playwright-mcp/
+graphify-out/
